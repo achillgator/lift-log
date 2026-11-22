@@ -1,5 +1,5 @@
 <!--
-  Trophies row for Home (self-contained: loads its own data through api).
+  Trophies row at the top of Progress (self-contained: loads its own data through api).
   One card per main lift: tier glyph in the tier color, tier name, best e1RM, e1RM/bodyweight ratio,
   and a bar with "N lb to <next tier>". Tap a card to open that lift's chart. A tier-up gets one short
   shimmer the first time this device shows it.

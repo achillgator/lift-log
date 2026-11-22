@@ -1,9 +1,9 @@
 // Builds the pre-filled sets for one routine item. Pure: the caller looks up history and passes it in.
-import type { Exercise, LoggedSet, Routine, RoutineItem } from '../db/types';
+import type { Exercise, PlannedSet, Routine, RoutineItem } from '../db/types';
 import { derivedWeight, nextTarget, runDistanceMi, type LastPerformance } from './progression';
 import { miToM } from './units';
 
-export type PlannedSet = Omit<LoggedSet, 'id' | 'sessionId' | 'order'>;
+export type { PlannedSet };
 
 export interface PlanInput {
   exercise: Exercise;

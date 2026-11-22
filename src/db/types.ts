@@ -47,10 +47,28 @@ export interface Settings {
   autoIncreaseGlobal: boolean;
   rules: { stallWeeks: number; deloadPct: number; maxEffort: number };
   trophyTiers: TrophyTiers; platesOwned: number[]; lastExportAt?: number; unit: 'lb';
+  /** Home plan extras (additive, optional): a missing switch counts as on. getSettings fills them in. */
+  homeExtras?: Partial<HomeExtras>;
 }
+/** Settings switches for the three optional lines under each lift in Home's plan. */
+export interface HomeExtras { change: boolean; lastResult: boolean; stall: boolean; }
 export interface FinishInput { durationMin: number; calories?: number; effort?: number; painFlag?: boolean; note?: string; }
 export type ImportMode = 'merge' | 'replace';
 export interface ImportPreview { valid: boolean; errors: string[]; counts: Record<string, number>; }
 export interface StorageStatus { persisted: boolean; usageBytes?: number; quotaBytes?: number; photoBytes?: number; }
 /** Result of the stall rule for one exercise (additive). */
 export interface StallStatus { exerciseId: string; stalled: boolean; weeks: number; lastWeightLb?: number; suggestedWeightLb?: number; }
+/** A set as startSession would pre-fill it, before it has an id or a session. */
+export type PlannedSet = Omit<LoggedSet, 'id' | 'sessionId' | 'order'>;
+/** One routine item in a read-only plan preview (api.previewPlan). Nothing is written to build it. */
+export interface PlanLine {
+  exerciseId: string; item: RoutineItem; kind: ExerciseKind; sets: PlannedSet[];
+  /** Done sets of this exercise in the latest finished session of the same routine. */
+  last?: { sessionId: string; date: string; sets: LoggedSet[] };
+  /** The stall rule within this routine; lifts only (barbell, dumbbell, bodyweight). */
+  stall?: StallStatus;
+}
+export interface PlanPreview { date: string; routineId: string; lines: PlanLine[]; }
+export interface RecapPr { exerciseId: string; kind: 'e1rm' | 'weight' | 'reps' | 'hold'; value: number; previous?: number; }
+/** A finished session with its done sets (in order) and the PRs it set against every earlier session. */
+export interface SessionRecap { session: Session; sets: LoggedSet[]; prs: RecapPr[]; }

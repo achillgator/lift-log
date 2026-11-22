@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api } from '../../db';
-  import type { ImportMode, ImportPreview, Settings, StorageStatus } from '../../db/types';
+  import type { HomeExtras, ImportMode, ImportPreview, Settings, StorageStatus } from '../../db/types';
+  import { homeExtras } from '../home/home';
   import { currentRoute, onRouteChange } from '../../lib/router';
   import ListGroup from '../../components/ListGroup.svelte';
   import ListRow from '../../components/ListRow.svelte';
@@ -49,6 +50,27 @@
     } catch (err) {
       autoOverride = undefined;
       showError("Couldn't change auto-increase.", err);
+    }
+  }
+
+  const EXTRA_ROWS: { key: keyof HomeExtras; label: string; detail: string }[] = [
+    { key: 'change', label: 'Change since last time', detail: 'Like "+5 lb", on lifts that went up' },
+    { key: 'lastResult', label: 'Last result', detail: 'Like "last: 210 × 5,5,4" in this routine' },
+    { key: 'stall', label: 'Stall warning', detail: 'With the suggested lighter weight' },
+  ];
+  let extrasOverride = $state<Partial<HomeExtras>>({});
+  const extras = $derived({ ...homeExtras(settings.value), ...extrasOverride });
+
+  async function setExtra(key: keyof HomeExtras, on: boolean) {
+    const next = { ...extras, [key]: on };
+    extrasOverride = { ...extrasOverride, [key]: on };
+    try {
+      await api.updateSettings({ homeExtras: next });
+    } catch (err) {
+      const rest = { ...extrasOverride };
+      delete rest[key];
+      extrasOverride = rest;
+      showError("Couldn't change that setting.", err);
     }
   }
 
@@ -120,6 +142,16 @@
         </ListRow>
         <ListRow label="Working weights" href="#/settings/weights" />
         <ListRow label="Tested maxes" href="#/settings/maxes" />
+      </ListGroup>
+
+      <ListGroup header="Home plan" footer="Extra lines under each lift in today's plan.">
+        {#each EXTRA_ROWS as row (row.key)}
+          <ListRow label={row.label} detail={row.detail}>
+            {#snippet trailing()}
+              <Switch label={row.label} checked={extras[row.key]} disabled={!settings.value} onchange={(on) => setExtra(row.key, on)} />
+            {/snippet}
+          </ListRow>
+        {/each}
       </ListGroup>
 
       <TierEditor />

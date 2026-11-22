@@ -1,7 +1,7 @@
 // The contract between the data layer and the screens. Screens import `api` from src/db and never touch Dexie.
 import type {
   Bodyweight, CalendarEntry, Exercise, FinishInput, Habit, HabitLog, ImportMode, ImportPreview,
-  LoggedSet, Max, QuickAdd, Routine, Session, Settings, StallStatus, StorageStatus,
+  LoggedSet, Max, PlanPreview, QuickAdd, Routine, Session, SessionRecap, Settings, StallStatus, StorageStatus,
 } from './types';
 
 export interface LiftLogApi {
@@ -16,6 +16,13 @@ export interface LiftLogApi {
 
   /** Returns the draft for this date and routine, or creates it with sets pre-filled from the progression rules. */
   startSession(date: string, routineId?: string): Promise<Session>;
+  /**
+   * Read-only: the sets startSession(date, routineId) would pre-fill (progression and derived lifts included),
+   * each line with the last result in that routine and its stall status. Never creates a draft or writes anything.
+   */
+  previewPlan(date: string, routineId: string): Promise<PlanPreview>;
+  /** Read-only: a finished session's done sets and the PRs it set against every earlier finished session. */
+  sessionRecap(sessionId: string): Promise<SessionRecap | undefined>;
   getSession(id: string): Promise<Session | undefined>;
   listSessions(status?: Session['status']): Promise<Session[]>;
   finishSession(id: string, input: FinishInput): Promise<void>;

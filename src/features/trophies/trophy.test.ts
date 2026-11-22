@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Exercise } from '../../db/types';
 import type { DatedSet } from '../../lib/stats';
-import { buildTrophy, DEFAULT_TIERS, isTierUp, mainLiftOf, sortMainLifts, tiersFor } from './trophy';
+import { buildTrophy, DEFAULT_TIERS, isTierUp, mainLiftOf, sortMainLifts, tierUpsToday, tiersFor } from './trophy';
 
 // Made-up sample data only.
 const ex = (id: string, name: string): Exercise => ({
@@ -56,4 +56,21 @@ test('tier-up only after a lower tier was seen', () => {
   expect(isTierUp({ sq: 1 }, 'sq', 2)).toBe(true);
   expect(isTierUp({ sq: 2 }, 'sq', 2)).toBe(false);
   expect(isTierUp({ sq: -1 }, 'sq', 0)).toBe(true);
+});
+
+test('a tier-up today is a ranked tier above yesterday\'s', () => {
+  const squat = ex('sq', 'Squat');
+  const bw = [{ date: '2026-01-01', weightLb: 160 }];
+  // Squat tiers x160 lb: Bronze 160, Silver 200, Gold 240. 180 x 5 -> e1RM 210 (Silver).
+  const old = [set(150, 5, '2026-01-02')];
+  expect(tierUpsToday([{ exercise: squat, history: [...old, set(180, 5, '2026-01-05')] }], bw, {}, '2026-01-05'))
+    .toEqual([{ exerciseId: 'sq', name: 'Squat', tierName: 'Silver' }]);
+  // The next day, nothing new.
+  expect(tierUpsToday([{ exercise: squat, history: [...old, set(180, 5, '2026-01-05')] }], bw, {}, '2026-01-06')).toEqual([]);
+  // A heavier set in the same tier is not a tier-up.
+  expect(tierUpsToday([{ exercise: squat, history: [set(180, 5, '2026-01-02'), set(185, 5, '2026-01-05')] }], bw, {}, '2026-01-05')).toEqual([]);
+  // Reaching Bronze from unranked counts; staying unranked does not.
+  expect(tierUpsToday([{ exercise: squat, history: [set(100, 5, '2026-01-02'), set(140, 5, '2026-01-05')] }], bw, {}, '2026-01-05'))
+    .toEqual([{ exerciseId: 'sq', name: 'Squat', tierName: 'Bronze' }]);
+  expect(tierUpsToday([{ exercise: squat, history: [set(100, 5, '2026-01-05')] }], bw, {}, '2026-01-05')).toEqual([]);
 });

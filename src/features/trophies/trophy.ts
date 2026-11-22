@@ -1,7 +1,7 @@
 // Pure trophy model: which tiers apply to a lift, and what its card shows. Tested in trophy.test.ts.
 import type { Exercise, TrophyTiers } from '../../db/types';
 import {
-  bestE1rm, currentBodyweight, trophyRank, validTiers,
+  addDays, bestE1rm, currentBodyweight, trophyRank, validTiers,
   type CurrentBodyweight, type DatedSet, type Tiers, type TrophyRank, type WeighIn,
 } from '../../lib/stats';
 
@@ -72,6 +72,28 @@ export function buildTrophy(
   const tiers = tiersFor(ex, stored)?.tiers;
   const rank = e1rm !== undefined && bodyweight && tiers ? trophyRank(e1rm, bodyweight.lb, tiers) : undefined;
   return { exerciseId: ex.id, name: ex.name, e1rm, bodyweight, tiers, rank };
+}
+
+export interface TierUp { exerciseId: string; name: string; tierName: string }
+
+/**
+ * Lifts whose tier went up today ("Bench press reached Gold"): the tier from everything up to today is a ranked
+ * tier, higher than the tier from everything up to yesterday (unranked or none counts as below Bronze).
+ */
+export function tierUpsToday(
+  lifts: { exercise: Exercise; history: DatedSet[] }[], weighIns: WeighIn[], stored: TrophyTiers | undefined, today: string,
+): TierUp[] {
+  const yesterday = addDays(today, -1);
+  const out: TierUp[] = [];
+  for (const { exercise, history } of lifts) {
+    const now = buildTrophy(exercise, history, weighIns, stored, today).rank;
+    if (!now || now.tier < 0) continue;
+    const before = buildTrophy(
+      exercise, history.filter((s) => s.date <= yesterday), weighIns.filter((w) => w.date <= yesterday), stored, yesterday,
+    ).rank;
+    if (now.tier > (before?.tier ?? -1)) out.push({ exerciseId: exercise.id, name: exercise.name, tierName: now.tierName });
+  }
+  return out;
 }
 
 /** True when `tier` is higher than the last tier this device showed for the lift (first sighting is not a tier-up). */

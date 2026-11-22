@@ -23,7 +23,52 @@ no rest timer and no wake lock.
   ramp-up sets.
 - Default settings.
 No real person's plan, numbers or dates anywhere in the code. On a day with no
-routine, Home shows "Nothing planned today" plus Log anyway.
+routine, Home shows "Rest day" plus a quiet Log anyway (see HOME).
+
+### HOME (v2): a plan you read before training, not a dashboard.
+Training day (a routine is planned today), top to bottom:
+1. Today's date (small), then the session name as the title. "Logged today" joins the
+   date once that routine is finished today.
+2. Missed-session offer: "Missed Day B Wed · Do it today?" when a planned day after
+   the last finished workout and before today (within 7 days) was skipped and its
+   routine isn't today's. Start begins it today; dismissing hides that offer (a UI
+   pref in localStorage).
+3. Today's plan, read-only: each exercise with today's sets × reps @ weight exactly as
+   Start would pre-fill them (auto-increase and derived lifts included), without
+   creating a draft. First 4 lines, then "+N more". Under each lift, three extras,
+   each behind its own Settings switch (all on by default): change vs last time
+   ("+5 lb", or "+1 rep" at the same weight; only when it went up); last result in
+   this routine ("last: 210 × 5,5,4"); a stall flag with the deload suggestion
+   ("Stalled 2 weeks · try 180 lb"). Runs show distance, or interval count with target
+   time. Tapping a line opens its chart in Progress. A quiet "Log something else" follows.
+4. The week: the Sunday–Saturday strip plus "N of M sessions · X min" (M = planned
+   weekdays; minutes from durationMin). Tapping a past day (or today) with a finished
+   workout opens it in History; a future planned day shows its plan.
+5. Recap of the last finished session of today's routine: date, routine, duration,
+   effort, pain flag, PRs hit, top set per lift, note. Tapping opens it in History.
+6. Next session: "Next: Day A · Mon"; tapping previews its full plan (read-only).
+   With no weekday routines: "Nothing planned this week. Give a routine a weekday."
+7. Habits: a compact row of today's habits (tap to toggle) at the very bottom, when
+   any exist. TODO (v1.1): the row opens the habits heatmap once it is built.
+Start (Start <routine>) is pinned above the tab bar; title, plan and Start fit on the
+first screen and the rest scrolls. Once today's routine is finished, the pinned button
+becomes "View today's workout".
+Rest day: title "Rest day", the next-session line, a recap of the most recent finished
+workout, the week, then a quiet "Log anyway".
+During a session: launching the app on Home while a draft exists opens the Log
+directly (the newest draft). The Log's top-left "‹ Home" goes back; Home then shows a
+pinned "Resume <routine>" in place of Start (older drafts still get a banner).
+The backup banner stays at the top of Home when due. On the day a lift reaches a new
+tier, Home shows one line ("Bench press reached Gold") that opens Progress; the
+trophies themselves live at the top of Progress.
+
+### LOG: full-screen sheet over the tab it was opened from (#/log/<id>, or
+#/log/<id>/<tab> to open it over that tab, e.g. a workout from Home opens over
+History). During a workout the header's left button reads "‹ Home"; when editing a
+finished workout it reads "Close".
+
+### SETTINGS: besides Training, Backup, Program and Storage, a "Home plan" group holds
+three switches for the plan extras: Change since last time, Last result, Stall warning.
 
 ### PROGRAM FILE: Settings has Import program and Export program. A program file
 is JSON, {"kind": "lift-log-program", "version": 1, ...}, holding exercises,
@@ -59,7 +104,7 @@ Derived lifts follow their source, rounded. Stall: missed reps 2 weeks
 running -> banner suggesting -10% (accept/dismiss).
 e1RM = weight x (1 + reps/30), sets of <= 10 reps only.
 
-### TROPHIES (Home, v1)
+### TROPHIES (top of Progress, v1; Home shows only the tier-up line)
 Main lifts: squat, bench, deadlift, OHP. Score = best e1RM / 7-day average
 bodyweight (fallback: latest weigh-in; none -> show e1RM and "Add bodyweight
 to rank"). Tiers (x bodyweight), editable in Settings:
@@ -124,7 +169,8 @@ calendar: id, type (phase|test|deload|swap), name, startDate, endDate?,
 routineId?, pct?, fewerSets?, everyWeeks? (v2)
 photos: id, date, pose, image Blob (JPEG 1600 px), thumb Blob (320 px). (v2)
 settings: autoIncreaseGlobal, rules {stallWeeks 2, deloadPct 10, maxEffort 8},
-trophyTiers, platesOwned, lastExportAt, unit "lb".
+trophyTiers, platesOwned, lastExportAt, unit "lb", homeExtras? {change, lastResult,
+stall} (missing = on).
 
 ### SCREENS: tabs Home · Progress · History · Settings. Log is a full-screen
 sheet. Settings ends with a small "Components" link to the kitchen-sink page.
@@ -300,6 +346,13 @@ How `src/db` and `src/lib` read the spec where it left room. Screens call `api` 
 - Run distance progression: `startMi` before and during the first `everyWeeks` weeks from `fromDate`, then `+ stepMi` every `everyWeeks` whole weeks, never past `capMi`.
 - Quick-add checklist lines become sets of a `checklist` exercise with the same name, created on first use.
 - Calendar swaps and deloads (v2) don't change `routineForDate` or pre-fill yet.
+
+### Home previews
+- `api.previewPlan(date, routineId)` runs the same pre-fill code as `startSession` and returns per item: the planned sets, the done sets from the latest finished session of that routine (`last`), and `stallStatus` within the routine (lifts only). It never writes.
+- `api.sessionRecap(sessionId)` returns a finished session's done sets and its PRs (`detectPRs`) against every earlier finished session.
+- Missed session, next session, week summary, strip taps, plan/change/last/stall text, top sets and PR lines are pure helpers in `src/features/home/home.ts`; the tier-up line is `tierUpsToday` in `src/features/trophies/trophy.ts` (tier from data up to today vs up to yesterday).
+- These composite reads re-run when Home's simple live lists (sessions, routines, settings, exercises) change (`refetch` in `src/components/query.svelte.ts`), because liveQuery can lose track of reads across nested native awaits.
+- `settings.homeExtras` needs no schema version: the settings store has no index on it, it is optional, and `getSettings` fills missing switches with true. It travels in the JSON backup (validated as booleans) and stays out of the program file (a device preference).
 
 ### Backup file (JSON) and CSV
 - `exportJson()` gives `{"kind": "lift-log-backup", "schemaVersion": 1, "exportedAt": <epoch ms>, "data": {exercises, routines, quickAdds, sessions, sets, maxes, bodyweight, habits, habitLogs, calendar, settings}}`. Photos are never included. Exporting JSON sets `settings.lastExportAt`; CSV does not, since it isn't a full backup.

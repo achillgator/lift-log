@@ -1,12 +1,14 @@
 // First-launch seed: generic data only (SPEC "FIRST LAUNCH"). Everything here is editable or deletable in the app.
 import type { Transaction } from 'dexie';
-import type { Exercise, ExerciseKind, QuickAdd, Routine, Settings, TrophyTiers } from './types';
+import type { Exercise, ExerciseKind, HomeExtras, QuickAdd, Routine, Settings, TrophyTiers } from './types';
 import { SETTINGS_KEY } from './schema';
 
 const id = () => crypto.randomUUID();
 
 export const DEFAULT_RULES: Settings['rules'] = { stallWeeks: 2, deloadPct: 10, maxEffort: 8 };
 export const DEFAULT_PLATES_LB = [45, 35, 25, 10, 5, 2.5];
+/** Home plan extras are on unless switched off in Settings. */
+export const DEFAULT_HOME_EXTRAS: HomeExtras = { change: true, lastResult: true, stall: true };
 
 /** Tier multiples of bodyweight, Bronze..Diamond, keyed by main lift name (see trophyTiers in settings). */
 export const DEFAULT_TIER_MULTIPLES: Record<string, TrophyTiers[string]> = {
@@ -18,7 +20,10 @@ export const DEFAULT_TIER_MULTIPLES: Record<string, TrophyTiers[string]> = {
 
 /** Settings defaults. trophyTiers is keyed by exercise id; the seed fills in the four main lifts. */
 export function defaultSettings(): Settings {
-  return { autoIncreaseGlobal: true, rules: { ...DEFAULT_RULES }, trophyTiers: {}, platesOwned: [...DEFAULT_PLATES_LB], unit: 'lb' };
+  return {
+    autoIncreaseGlobal: true, rules: { ...DEFAULT_RULES }, trophyTiers: {}, platesOwned: [...DEFAULT_PLATES_LB], unit: 'lb',
+    homeExtras: { ...DEFAULT_HOME_EXTRAS },
+  };
 }
 
 type SeedExercise = [name: string, kind: ExerciseKind, incrementLb: number, roundToLb: number, isMain: boolean];
