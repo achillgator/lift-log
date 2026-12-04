@@ -1,5 +1,5 @@
 <!--
-  Progress tab: Lifts · Runs · Body, one 4W/3M/All range for every chart.
+  Progress tab: the trophies row on top, then Lifts · Runs · Body, one 4W/3M/All range for every chart.
   Routes: #/progress, #/progress/lifts, #/progress/runs, #/progress/body,
   #/progress/lift/<exerciseId> (Lifts, scrolled to that lift's chart; used by trophies).
 -->
@@ -12,6 +12,7 @@
   import RunsPanel from './RunsPanel.svelte';
   import Segmented from './Segmented.svelte';
   import { RANGES } from './chartData';
+  import TrophiesRow from '../trophies/TrophiesRow.svelte';
 
   const SEGMENTS = ['Lifts', 'Runs', 'Body'] as const;
   type Segment = (typeof SEGMENTS)[number];
@@ -64,6 +65,7 @@
 <div class="screen">
   <header>
     <h1>Progress</h1>
+    <div class="trophies"><TrophiesRow /></div>
     <Segmented options={SEGMENTS} value={segment} label="Progress section" onchange={(s) => go(`progress/${s.toLowerCase()}`)} />
     <div class="range">
       <Segmented options={RANGES} value={range} label="Chart range" onchange={setRange} />
@@ -83,4 +85,5 @@
   header { margin-bottom: 12px; }
   h1 { font-size: 2.125rem; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 12px; }
   .range { margin-top: 8px; }
+  .trophies { margin-bottom: 16px; }
 </style>

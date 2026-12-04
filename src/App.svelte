@@ -9,6 +9,8 @@
   import TabBar from './components/TabBar.svelte';
   import ToastHost from './components/ToastHost.svelte';
   import { applyTweaks } from './components/tweaks';
+  import { api } from './db';
+  import { resumeDraft } from './features/home/home';
   import House from 'lucide-svelte/icons/house';
   import ChartLine from 'lucide-svelte/icons/chart-line';
   import History from 'lucide-svelte/icons/history';
@@ -27,11 +29,29 @@
   let route = $state(currentRoute());
   $effect(() => onRouteChange((next) => (route = next)));
   // #/log/<sessionId> opens the Log sheet over the last tab, so a reload restores the draft.
-  const logId = $derived(route.startsWith('log/') ? route.slice(4) : undefined);
-  let underRoute = $state(currentRoute().startsWith('log/') ? 'home' : currentRoute());
+  // #/log/<sessionId>/<tab> opens it over that tab (Home uses log/<id>/history to open a workout in History).
+  const logPart = (r: string) => (r.startsWith('log/') ? r.split('/') : undefined);
+  const logId = $derived(logPart(route)?.[1]);
+  const startRoute = currentRoute();
+  let underRoute = $state(logPart(startRoute) ? (logPart(startRoute)!.slice(2).join('/') || 'home') : startRoute);
   $effect(() => {
-    if (!route.startsWith('log/')) underRoute = route;
+    const parts = logPart(route);
+    if (!parts) underRoute = route;
+    else if (parts.length > 2) underRoute = parts.slice(2).join('/');
   });
+
+  // Launching the app on Home while a workout is in progress opens the Log directly.
+  if (startRoute === 'home') {
+    api.listSessions('draft').then(
+      (drafts) => {
+        const draft = resumeDraft(drafts);
+        if (draft && currentRoute() === 'home') go(`log/${draft.id}`);
+      },
+      () => {
+        // Home shows the load error; nothing to open.
+      },
+    );
+  }
   const kitchenSink = $derived(underRoute === 'kitchen-sink');
   const active = $derived(kitchenSink ? tabs[3] : (tabs.find((t) => underRoute.startsWith(t.route)) ?? tabs[0]));
 </script>

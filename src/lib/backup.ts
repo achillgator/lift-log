@@ -62,6 +62,15 @@ export function checkDomain(data: { exercises?: Exercise[]; routines?: Routine[]
  * Parses and validates a backup file. Files from a newer app version are rejected; older ones would be
  * migrated here (none exist yet: schema version 1 is the first).
  */
+/** settings.homeExtras is optional (older backups have none); when present, each switch is true or false. */
+export function checkHomeExtras(value: unknown, errors: string[]): void {
+  if (value === undefined) return;
+  if (!isObject(value)) return push(errors, 'settings.homeExtras: expected an object');
+  for (const k of ['change', 'lastResult', 'stall']) {
+    if (value[k] !== undefined && typeof value[k] !== 'boolean') push(errors, `settings.homeExtras.${k} should be true or false`);
+  }
+}
+
 export function parseBackup(text: string, currentSchemaVersion: number): { file?: BackupFile; errors: string[] } {
   const errors: string[] = [];
   const { value, error } = parseJson(text);
@@ -79,6 +88,7 @@ export function parseBackup(text: string, currentSchemaVersion: number): { file?
     checkRows(table, data[table], ROW_SPECS[table], errors);
   }
   if (data.settings !== undefined && !isObject(data.settings)) push(errors, 'settings: expected an object');
+  else if (data.settings !== undefined) checkHomeExtras(data.settings.homeExtras, errors);
   if (errors.length) return { errors };
 
   const typed = data as unknown as BackupData;

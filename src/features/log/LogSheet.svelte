@@ -1,5 +1,6 @@
 <script lang="ts">
   // The Log: a full-screen sheet over the tabs. Reached at #/log/<sessionId>, so a reload restores it.
+  import ChevronLeft from 'lucide-svelte/icons/chevron-left';
   import Ellipsis from 'lucide-svelte/icons/ellipsis';
   import Plus from 'lucide-svelte/icons/plus';
   import { api } from '../../db';
@@ -38,7 +39,7 @@
   const headerAction = $derived(logHeaderAction({ hasSession: Boolean(log.session), editing, finishing }));
 
   function close() {
-    if (!editing && log.sets.some((s) => s.done)) toasts.show('Draft saved. Resume it from Home.');
+    if (!editing && log.sets.some((s) => s.done)) toasts.show('Draft saved. Tap Resume on Home to go back.');
     onclose();
   }
 
@@ -48,6 +49,12 @@
 </script>
 
 <Sheet variant="full" title={log.title} onclose={close}>
+  {#snippet leading()}
+    <!-- During a workout the way out says where it goes: Home, where Resume brings you back. -->
+    <button type="button" class="back" onclick={close}>
+      {#if editing}Close{:else}<ChevronLeft size={20} aria-hidden="true" /> Home{/if}
+    </button>
+  {/snippet}
   {#snippet trailing()}
     {#if headerAction}
       <Button size="small" variant="primary" onclick={() => (finishing = true)}>{headerAction}</Button>
@@ -139,6 +146,10 @@
 
 <style>
   .sub { margin: 0 0 16px; }
+  .back {
+    display: flex; align-items: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 8px 0 0;
+    border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer;
+  }
   .ex-head { display: flex; align-items: center; min-height: var(--row-height); }
   .ex-name {
     flex: 1;

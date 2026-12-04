@@ -1,10 +1,12 @@
 // Dexie implementation of LiftLogApi. Screens use the `api` instance exported from src/db.
 import type { LiftLogApi } from './api';
 import type {
-  Exercise, ExerciseKind, ImportPreview, LoggedSet, Routine, RoutineItem, Session, Settings, StallStatus, StorageStatus,
+  Exercise, ExerciseKind, ImportPreview, LoggedSet, PlanLine, PlannedSet, Routine, RoutineItem, Session, Settings,
+  StallStatus, StorageStatus,
 } from './types';
 import { LATEST_VERSION, SETTINGS_KEY, type LiftLogDb } from './schema';
-import { defaultSettings } from './seed';
+import { DEFAULT_HOME_EXTRAS, defaultSettings } from './seed';
+import { detectPRs } from '../lib/stats';
 import { localNoon, weekday } from '../lib/dates';
 import {
   DEFAULT_INCREMENT_LB, DEFAULT_ROUND_LB, hitAllReps, stallStatus, workingWeight, type LastPerformance,
@@ -40,7 +42,9 @@ export function createApi(db: LiftLogDb, env: ApiEnv = {}): DexieLiftLogApi {
   async function getSettings(): Promise<Settings> {
     const stored = await db.settings.get(SETTINGS_KEY);
     const base = defaultSettings();
-    return stored ? { ...base, ...stored, rules: { ...base.rules, ...stored.rules } } : base;
+    if (!stored) return base;
+    // Fields added after a row was written (homeExtras, a new rule) come from the defaults.
+    return { ...base, ...stored, rules: { ...base.rules, ...stored.rules }, homeExtras: { ...DEFAULT_HOME_EXTRAS, ...stored.homeExtras } };
   }
 
   /** Done sessions holding this exercise, newest first, each with its sets for the exercise. */
@@ -63,10 +67,10 @@ export function createApi(db: LiftLogDb, env: ApiEnv = {}): DexieLiftLogApi {
     return { last: { sets: pick.sets, effort: pick.session.effort }, sameRoutine: !!same };
   }
 
-  async function planSets(sessionId: string, items: RoutineItem[], date: string, routine: Routine | undefined, firstOrder: number): Promise<LoggedSet[]> {
+  /** Pre-filled sets per routine item, without ids. Reads only, so previews can share it with startSession. */
+  async function planItems(items: RoutineItem[], date: string, routine: Routine | undefined): Promise<{ item: RoutineItem; exercise: Exercise; sets: PlannedSet[] }[]> {
     const settings = await getSettings();
-    const out: LoggedSet[] = [];
-    let order = firstOrder;
+    const out: { item: RoutineItem; exercise: Exercise; sets: PlannedSet[] }[] = [];
     for (const item of items) {
       const exercise = await db.exercises.get(item.exerciseId);
       if (!exercise) continue;
@@ -80,11 +84,19 @@ export function createApi(db: LiftLogDb, env: ApiEnv = {}): DexieLiftLogApi {
         exercise, item, routine, date, last, sameRoutine, sourceWeightLb,
         autoIncreaseGlobal: settings.autoIncreaseGlobal, maxEffort: settings.rules.maxEffort,
       });
-      for (const p of planned) out.push(compact({ ...p, id: uuid(), sessionId, order }));
-      order++;
+      out.push({ item, exercise, sets: planned.map((p) => compact(p)) });
     }
     return out;
   }
+
+  async function planSets(sessionId: string, items: RoutineItem[], date: string, routine: Routine | undefined, firstOrder: number): Promise<LoggedSet[]> {
+    const planned = await planItems(items, date, routine);
+    return planned.flatMap(({ sets }, i) => sets.map((p) => ({ ...p, id: uuid(), sessionId, order: firstOrder + i })));
+  }
+
+  /** True when session a was before session b (date, then start time). */
+  const before = (a: Session, b: Session) => a.date < b.date || (a.date === b.date && a.startedAt < b.startedAt);
+  const doneSets = (sets: LoggedSet[]) => sets.filter((s) => s.done && !s.skipped);
 
   async function nextOrder(sessionId: string): Promise<number> {
     const sets = await db.sets.where('sessionId').equals(sessionId).toArray();
@@ -153,6 +165,33 @@ export function createApi(db: LiftLogDb, env: ApiEnv = {}): DexieLiftLogApi {
         await db.sets.bulkAdd(sets);
         return session;
       });
+    },
+    async previewPlan(date, routineId) {
+      const routine = await db.routines.get(routineId);
+      if (!routine) throw new Error(`Routine ${routineId} not found`);
+      const planned = await planItems(routine.items, date, routine);
+      const lines: PlanLine[] = [];
+      for (const { item, exercise, sets } of planned) {
+        const line: PlanLine = { exerciseId: exercise.id, item, kind: exercise.kind, sets };
+        const prev = (await performances(exercise.id)).find((p) => p.session.routineId === routineId && doneSets(p.sets).length);
+        if (prev) line.last = { sessionId: prev.session.id, date: prev.session.date, sets: doneSets(prev.sets) };
+        if (exercise.kind === 'barbell' || exercise.kind === 'dumbbell' || exercise.kind === 'bodyweight') {
+          line.stall = await api.stallStatus(exercise.id, routineId);
+        }
+        lines.push(line);
+      }
+      return { date, routineId, lines };
+    },
+    async sessionRecap(sessionId) {
+      const session = await db.sessions.get(sessionId);
+      if (!session || session.status !== 'done') return undefined;
+      const sets = doneSets(await api.listSets(sessionId));
+      const previous: LoggedSet[] = [];
+      for (const exerciseId of new Set(sets.map((s) => s.exerciseId))) {
+        for (const p of await performances(exerciseId)) if (before(p.session, session)) previous.push(...doneSets(p.sets));
+      }
+      const prs = detectPRs(previous, sets).map(({ exerciseId, kind, value, previous: prev }) => compact({ exerciseId, kind, value, previous: prev }));
+      return { session, sets, prs };
     },
     getSession(id) {
       return db.sessions.get(id);

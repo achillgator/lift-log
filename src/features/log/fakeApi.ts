@@ -69,6 +69,23 @@ export function createFakeApi(today = '2026-11-05'): LiftLogApi & { sets: Map<st
       if (r) addItems(s.id, r.items);
       return s;
     },
+    async previewPlan(date, routineId) {
+      const r = routines.get(routineId);
+      if (!r) throw new Error('Routine not found');
+      const lines = r.items.map((item) => ({
+        exerciseId: item.exerciseId, item, kind: exercises.get(item.exerciseId)?.kind ?? 'barbell',
+        sets: Array.from({ length: item.sets }, (_, k) => ({
+          exerciseId: item.exerciseId, setNo: k + 1, targetWeightLb: weights[item.exerciseId], weightLb: weights[item.exerciseId],
+          targetReps: item.reps, reps: item.reps, done: false, skipped: false,
+        })),
+      }));
+      return { date, routineId, lines };
+    },
+    async sessionRecap(sid) {
+      const s = sessions.get(sid);
+      if (!s || s.status !== 'done') return undefined;
+      return { session: s, sets: [...sets.values()].filter((x) => x.sessionId === sid && x.done && !x.skipped), prs: [] };
+    },
     async getSession(sid) { return sessions.get(sid); },
     async listSessions(status) { return [...sessions.values()].filter((s) => !status || s.status === status); },
     async finishSession(sid, input) {
