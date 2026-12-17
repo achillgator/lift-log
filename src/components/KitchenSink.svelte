@@ -17,6 +17,7 @@
   import SegmentedControl from './SegmentedControl.svelte';
   import SessionCard from './SessionCard.svelte';
   import SetRow from './SetRow.svelte';
+  import SetRuler from './SetRuler.svelte';
   import Sheet from './Sheet.svelte';
   import SquareIconButton from './SquareIconButton.svelte';
   import Stepper from './Stepper.svelte';
@@ -140,7 +141,7 @@
 
   <h3 class="section">Readout: hero, default, PR, empty</h3>
   <div class="panels">
-    <div class="panel"><Readout size="hero" label="Volume" value="7,380" unit="lb" caption="48 min · 18 sets" /></div>
+    <div class="panel lit"><Readout size="hero" label="Volume" value="7,380" unit="lb" caption="48 min · 18 sets" /></div>
     <div class="panel columns">
       <Readout label="Time" value="48" unit="min" />
       <Readout label="Sets" value="18" />
@@ -179,6 +180,11 @@
     <div class="panel"><BarcodeStrip days={week('.d.d.d.', 5)} summary="3 of 3 sessions · 145 min" /></div>
     <div class="panel"><BarcodeStrip days={week('.d.m.p.', 4)} summary="1 of 3 sessions · 51 min" /></div>
     <div class="panel"><BarcodeStrip days={week('.d.d...', 4)} summary="2 of 2 sessions · 97 min" /></div>
+  </div>
+
+  <h3 class="section">SetRuler: 3 × 5, mixed reps, holds, many sets</h3>
+  <div class="panels">
+    {#each [[5, 5, 5], [5, 5, 12], [0, 0, 0], Array.from({ length: 12 }, () => 3)] as reps, i (i)}<div class="panel"><SetRuler {reps} /></div>{/each}
   </div>
 
   <h3 class="section">RepTicks</h3>
@@ -343,9 +349,6 @@
   .intro { margin-bottom: 24px; }
   .pad { padding: 12px var(--space); }
   .section { margin: var(--gap-4) 0 var(--gap-2); padding: 0 var(--space); font-size: 0.9375rem; font-weight: 400; color: var(--text-2); }
-  /* Panels stack edge to edge with a 1 px seam, one reading each. */
-  .panels { display: flex; flex-direction: column; gap: 1px; background: var(--bg); border-radius: var(--radius); overflow: hidden; }
-  .panel { padding: var(--gap-4) var(--space); background: var(--surface); }
   .columns { display: grid; grid-template-columns: 1fr 1fr; }
   .columns > :global(:last-child) { padding-left: var(--space); border-left: 1px dashed var(--separator); }
   .squares { display: flex; gap: 1px; }

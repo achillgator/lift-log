@@ -7,20 +7,24 @@
   import { api } from '../../db';
   import type { Exercise, Habit, HabitLog, PlanPreview, Routine, Session, Settings } from '../../db/types';
   import { go } from '../../lib/router';
+  import BarcodeStrip from '../../components/BarcodeStrip.svelte';
   import Banner from '../../components/Banner.svelte';
   import Button from '../../components/Button.svelte';
   import { formatDate, todayISO, weekdayName, parseDate } from '../../components/format';
   import { query, refetch } from '../../components/query.svelte';
   import { showError, toasts } from '../../components/toasts.svelte';
+  import Readout from '../../components/Readout.svelte';
+  import ChevronRight from 'lucide-svelte/icons/chevron-right';
   import StartSheet from '../log/StartSheet.svelte';
   import { exportBackup } from '../settings/files';
   import { tierUpsToday, type TierUp } from '../trophies/trophy';
+  import PlanLead from './PlanLead.svelte';
   import PlanLines from './PlanLines.svelte';
   import PlanSheet from './PlanSheet.svelte';
   import RecapCard from './RecapCard.svelte';
   import {
-    daysSince, homeExtras, lastFinished, missedSession, needsBackup, nextSession, resumeDraft, stripTarget, weekStrip,
-    weekSummary, weekSummaryText, type StripDay,
+    PLAN_PREVIEW_LINES, daysSince, homeExtras, lastFinished, leadReading, missedSession, needsBackup, nextSession, resumeDraft,
+    stripTarget, weekStrip, weekSummary, weekSummaryText,
   } from './home';
 
   const today = todayISO();
@@ -56,6 +60,9 @@
   const strip = $derived(weekStrip(today, finished.value, routines.value));
   const week = $derived(weekSummary(today, finished.value, routines.value));
   const showBackup = $derived(!backupHidden && settings.loaded && !settings.error && needsBackup(settings.value?.lastExportAt, finished.value.length > 0));
+  // The plan's first line is the screen's main reading; the others follow as rows.
+  const lines = $derived(preview.value?.lines ?? []);
+  const lead = $derived(lines.length ? leadReading(lines[0]) : undefined);
   const draft = $derived(resumeDraft(drafts.value));
   const otherDrafts = $derived(drafts.value.filter((d) => d.id !== draft?.id));
   const doneToday = $derived(planned.value ? finished.value.find((s) => s.date === today && s.routineId === planned.value?.id) : undefined);
@@ -172,52 +179,40 @@
       />
     {/if}
 
-    {#if doneToday}
-      <!-- What was logged, not the plan: a preview now would show next time's raised targets. -->
-      {@const t = doneToday}
-      {#key t.id}<RecapCard sessionId={t.id} heading="Today's workout" routineName={routineName(t.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
-    {:else}
-      <section class="today" aria-label="Today's plan">
-        {#if preview.value?.lines.length}
-          <PlanLines lines={preview.value.lines} name={exerciseName} {extras} limit />
-        {:else if preview.loaded && !preview.error}
-          <p class="footnote empty">No exercises in {planned.value.name} yet. Add some in Settings → Routines.</p>
-        {/if}
-      </section>
-    {/if}
-    <button type="button" class="quiet" onclick={() => (picking = true)}>Log something else</button>
-  {:else if planned.loaded}
-    {@render nextLine()}
-    {#if recap}
-      {#key recap.id}<RecapCard sessionId={recap.id} heading="Last workout" routineName={routineName(recap.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
-    {/if}
-  {/if}
-
-  <section class="week" aria-label="This week">
-    <ol class="strip">
-      {#each strip as d (d.date)}
-        {@const label = `${formatDate(d.date)}${d.done ? ', workout logged' : d.missed ? ', planned workout missed' : d.planned ? ', routine planned' : ''}`}
-        {@const tappable = !!stripTarget(d.date, today, finished.value, routines.value)}
-        <li class:today={d.isToday}>
-          {#if tappable}
-            <button type="button" class="day-btn" aria-label="{label}. {d.date > today ? 'Show plan' : 'Open workout'}." onclick={() => tapDay(d.date)}>
-              {@render day(d)}
-            </button>
-          {:else}
-            <div class="day-btn" aria-label={label} role="img">{@render day(d)}</div>
+    <div class="panels">
+      {#if doneToday}
+        <!-- What was logged, not the plan: a preview now would show next time's raised targets. -->
+        {@const t = doneToday}
+        {#key t.id}<RecapCard lit sessionId={t.id} heading="Today" routineName={routineName(t.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
+      {:else if lines.length}
+        <section class="panels-in" aria-label="Today's plan">
+          {#if lead}<PlanLead line={lines[0]} {lead} name={exerciseName(lines[0].exerciseId)} {extras} />{/if}
+          {#if lines.length > (lead ? 1 : 0)}
+            <div class="panel rest" class:lit={!lead}>
+              <PlanLines lines={lead ? lines.slice(1) : lines} name={exerciseName} {extras} limit={PLAN_PREVIEW_LINES - (lead ? 1 : 0)} />
+            </div>
           {/if}
-        </li>
-      {/each}
-    </ol>
-    <p class="footnote week-sum num">{weekSummaryText(week)}</p>
-  </section>
-
-  {#if planned.value}
-    {#if recap && !doneToday}
-      {#key recap.id}<RecapCard sessionId={recap.id} heading="Last {planned.value.name}" routineName={routineName(recap.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
-    {/if}
-    {@render nextLine()}
+        </section>
+      {:else if preview.loaded && !preview.error}
+        <p class="footnote empty">No exercises in {planned.value.name} yet. Add some in Settings → Routines.</p>
+      {/if}
+    </div>
+    <button type="button" class="quiet" onclick={() => (picking = true)}>Log something else</button>
+    <div class="panels">
+      {@render weekPanel()}
+      {#if recap && !doneToday}
+        {#key recap.id}<RecapCard sessionId={recap.id} heading="Last {planned.value.name}" routineName={routineName(recap.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
+      {/if}
+      {@render nextLine()}
+    </div>
   {:else if planned.loaded}
+    <div class="panels">
+      {@render nextLine()}
+      {#if recap}
+        {#key recap.id}<RecapCard lit sessionId={recap.id} heading="Last workout, {routineName(recap.routineId)}" routineName={routineName(recap.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
+      {/if}
+      {@render weekPanel()}
+    </div>
     <button type="button" class="quiet" onclick={() => (picking = true)}>Log anyway</button>
   {/if}
 
@@ -231,20 +226,27 @@
   {/if}
 </div>
 
-{#snippet day(d: StripDay)}
-  <span class="letter" aria-hidden="true">{d.letter}</span>
-  <span class="day num" aria-hidden="true">{d.day}</span>
-  <span class="mark" class:done={d.done} class:planned={d.planned && !d.done} class:missed={d.missed} aria-hidden="true"></span>
+{#snippet weekPanel()}
+  <section class="panel week" aria-label="This week: {weekSummaryText(week)}">
+    <p class="heading">This week:</p>
+    <BarcodeStrip days={strip} onselect={tapDay} selectable={(date) => !!stripTarget(date, today, finished.value, routines.value)} />
+    <div class="split">
+      <Readout label="Sessions" value={week.planned ? `${week.done} / ${week.planned}` : String(week.done)} />
+      <Readout label="Time" value={String(week.minutes)} unit="min" />
+    </div>
+  </section>
 {/snippet}
 
 {#snippet nextLine()}
   {#if next}
     {@const n = next}
-    <button type="button" class="next" onclick={() => (previewing = { date: n.date, routineId: n.routine.id })}>
-      Next: {n.routine.name} · {shortDay(n.date)}
+    <button type="button" class="panel next" onclick={() => (previewing = { date: n.date, routineId: n.routine.id })}>
+      <span><span class="muted">Next:</span> {n.routine.name} · {shortDay(n.date)}</span><ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
     </button>
   {:else if routines.loaded}
-    <button type="button" class="next" onclick={() => go('settings/routines')}>Nothing planned this week. Give a routine a weekday.</button>
+    <button type="button" class="panel next" onclick={() => go('settings/routines')}>
+      <span>Nothing planned this week. Give a routine a weekday.</span><ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
+    </button>
   {/if}
 {/snippet}
 
@@ -276,47 +278,37 @@
 
 <style>
   /* Room for the pinned Start above the tab bar. */
-  .home.pinned-space { padding-bottom: calc(96px + 64px + env(safe-area-inset-bottom)); }
+  .home.pinned-space { padding-bottom: calc(96px + 72px + env(safe-area-inset-bottom)); }
   .date { margin: 0; }
-  .title-large { min-height: 1.15em; margin-bottom: 8px; }
+  .title-large { min-height: 1.15em; margin-bottom: var(--gap-4); }
   .tier-note {
-    display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent);
-    font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+    display: block; min-height: 44px; margin-bottom: var(--gap-3); padding: 0; border: 0; background: none; color: var(--text);
+    font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--tick); text-underline-offset: 4px; cursor: pointer;
   }
-  .today { padding: 2px var(--space); margin: 8px 0 4px; background: var(--surface); border-radius: var(--radius); }
-  .today:empty { display: none; }
-  .empty { margin: 12px 0; }
+  .panels-in { display: contents; }
+  .rest { padding-block: var(--gap-2); }
+  .empty { margin: 0; padding: var(--gap-3) var(--space); }
   .quiet {
-    display: block; min-height: 44px; margin: 0 0 16px; padding: 0; border: 0; background: none;
+    display: block; min-height: 44px; margin: var(--gap-2) 0; padding: 0; border: 0; background: none;
     color: var(--text-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
   }
   .next {
-    display: block; width: 100%; min-height: 44px; margin: 0 0 24px; padding: 0 var(--space); border: 0; border-radius: var(--radius);
-    background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding-block: var(--gap-3);
+    border: 0; border-radius: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
   }
-  .week { margin: 8px 0 24px; }
-  .strip { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; }
-  .strip li { border-radius: var(--radius); }
-  .strip li.today { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
-  .day-btn {
-    display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 44px; padding: 8px 0;
-    border: 0; background: none; color: var(--text); font: inherit;
-  }
-  button.day-btn { cursor: pointer; }
-  button.day-btn:active { opacity: 0.6; }
-  .letter { font-size: 0.75rem; color: var(--text-2); }
-  .day { font-weight: 600; }
-  .mark { width: 8px; height: 8px; border-radius: 50%; }
-  .mark.done { background: var(--accent); }
-  .mark.planned { box-shadow: inset 0 0 0 1.5px var(--text-2); }
-  .mark.missed { height: 2px; margin: 3px 0; border-radius: 1px; background: var(--text-2); }
-  .week-sum { margin: 8px 0 0; text-align: center; }
-  .habits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .next:active { opacity: 0.8; }
+  .next:focus-visible { outline-offset: -4px; }
+  .muted { color: var(--text-2); }
+  .week { display: flex; flex-direction: column; gap: var(--gap-4); }
+  .heading { margin: 0; font-size: 1.0625rem; }
+  .split { display: grid; grid-template-columns: 2fr 3fr; padding-top: var(--gap-4); border-top: 1px solid var(--separator); }
+  .split > :global(:last-child) { padding-left: var(--space); border-left: 1px dashed var(--tick); }
+  .habits { display: flex; flex-wrap: wrap; gap: 2px; margin: var(--gap-4) 0; }
   .habit {
-    min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--surface);
-    color: var(--text); font: inherit; font-size: 0.9375rem; cursor: pointer;
+    min-height: 44px; padding: 0 var(--gap-3); border: 0; border-radius: var(--radius); background: var(--surface);
+    color: var(--text-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
   }
-  .habit[aria-pressed='true'] { background: var(--accent); color: var(--bg); font-weight: 600; }
+  .habit[aria-pressed='true'] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--text); }
   .pinned {
     position: fixed; left: 0; right: 0; z-index: 20;
     bottom: calc(var(--tab-height) + 1px + env(safe-area-inset-bottom));

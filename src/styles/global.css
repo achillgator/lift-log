@@ -9,13 +9,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; color: var(--text); overscroll-behavior: none; }
 html { background: var(--bg); }
-/* The falloff: one full-screen gradient behind all content, off while --falloff is 0%. Never on a component. */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(var(--bg), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--bg)));
-}
 body {
-  font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font: 17px/1.35 var(--font-text);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -35,12 +30,12 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 
 /* Height of the pinned Start / Resume bar on Home, so toasts sit above it, never on it. */
 :root { --pinned-bar: 0px; }
-:root:has(.pinned-space) { --pinned-bar: 64px; }
+:root:has(.pinned-space) { --pinned-bar: 72px; }
 
 /* Type scale (rem so text scales with the person's settings). */
-.title-large { margin: 0 0 4px; font-size: 2.125rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; }
-.title { margin: 0 0 8px; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; }
-.headline { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.title-large { margin: 0 0 4px; font-size: 2.125rem; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
+.title { margin: 0 0 8px; font-size: 1.375rem; font-weight: 500; letter-spacing: -0.01em; }
+.headline { margin: 0; font-size: 1.0625rem; font-weight: 500; }
 .footnote { margin: 0; font-size: 0.8125rem; color: var(--text-2); }
 .caption { margin: 0; font-size: 0.75rem; color: var(--text-2); }
 /* Colon labels ("Volume:", "Next:") over a reading. */
@@ -56,6 +51,18 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 .screen-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Panels: full-width, stacked with a dark seam, each lit by the falloff. The one lit panel fades from the ground to the
+   light and holds the screen's main reading; the others start half lit and fade back down. Flat while --falloff is 0%. */
+.panels { display: flex; flex-direction: column; gap: 2px; margin-inline: calc(var(--space) * -1); }
+.panel {
+  --text-2: var(--panel-text-2); --text-3: var(--panel-text-2); --tick: var(--panel-tick); --pr: var(--panel-pr);
+  --separator: color-mix(in srgb, var(--text) 24%, transparent);
+  --half-lit: color-mix(in srgb, var(--falloff-end) 70%, var(--bg)); --low-lit: color-mix(in srgb, var(--falloff-end) 36%, var(--bg));
+  padding: var(--gap-4) var(--space);
+  background: linear-gradient(color-mix(in srgb, var(--half-lit) var(--falloff), var(--surface)), color-mix(in srgb, var(--low-lit) var(--falloff), var(--surface)));
+}
+.panel.lit { background: linear-gradient(color-mix(in srgb, var(--bg) var(--falloff), var(--surface)), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--surface))); }
 
 /* Dev-only marker for slots other sessions fill in. */
 .slot { padding: 12px var(--space); margin-bottom: 24px; border: 1px dashed var(--separator); border-radius: var(--radius); color: var(--text-2); font-size: 0.8125rem; }

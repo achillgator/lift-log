@@ -12,6 +12,7 @@ import RepTicks from './RepTicks.svelte';
 import SegmentedControl from './SegmentedControl.svelte';
 import SessionCard from './SessionCard.svelte';
 import SetRow from './SetRow.svelte';
+import SetRuler from './SetRuler.svelte';
 import Stepper from './Stepper.svelte';
 import Switch from './Switch.svelte';
 import TickRuler from './TickRuler.svelte';
@@ -95,6 +96,12 @@ describe('data graphics', () => {
     const short = render(RepTicks, { props: { target: 8, reps: 6, done: true } }).body;
     expect(count(short, /tick short/g)).toBe(2);
     expect(count(render(RepTicks, { props: { target: 5 } }).body, /tick planned/g)).toBe(5);
+  });
+  test('SetRuler numbers each set and ticks the reps between', () => {
+    const { body } = render(SetRuler, { props: { reps: [5, 5, 8] } });
+    expect(count(body, /class="no num/g)).toBe(3);
+    expect(count(body, /class="rep/g)).toBe(4 + 4 + 7);
+    expect(count(render(SetRuler, { props: { reps: [0, 0] } }).body, /class="rep/g)).toBe(0);
   });
   test('BarcodeStrip names every day and its state', () => {
     const day = { letter: 'M', isToday: false, done: false, planned: false, missed: false };

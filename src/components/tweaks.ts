@@ -17,9 +17,13 @@ export interface Tweak {
 export const TWEAKS: Tweak[] = [
   // The open calls. Option values match tokens.css exactly (no spaces after commas: the build strips them).
   { token: '--font-num', label: 'Numeral face', type: 'select', options: [
+    { value: 'Outfit,-apple-system,system-ui,sans-serif', label: 'Outfit' },
     { value: 'ui-rounded,-apple-system,system-ui,sans-serif', label: 'SF Pro Rounded' },
     { value: '-apple-system,BlinkMacSystemFont,system-ui,sans-serif', label: 'SF Pro' },
+  ] },
+  { token: '--font-text', label: 'Text face', type: 'select', options: [
     { value: 'Outfit,-apple-system,system-ui,sans-serif', label: 'Outfit' },
+    { value: '-apple-system,BlinkMacSystemFont,system-ui,sans-serif', label: 'SF Pro' },
   ] },
   { token: '--hero-weight', label: 'Hero weight', type: 'select', options: [
     { value: '300', label: 'Light' },
@@ -30,11 +34,11 @@ export const TWEAKS: Tweak[] = [
     { value: '0%', label: 'Off-white' },
     { value: '100%', label: 'Orange' },
   ] },
-  { token: '--falloff', label: 'Falloff', type: 'select', options: [
-    { value: '0%', label: 'Off' },
+  { token: '--falloff', label: 'Panel gradient', type: 'select', options: [
     { value: '100%', label: 'On' },
+    { value: '0%', label: 'Off' },
   ] },
-  { token: '--falloff-end', label: 'Falloff end', type: 'color' },
+  { token: '--falloff-end', label: 'Gradient light', type: 'color' },
   { token: '--trophy-sprite', label: 'Trophy art', type: 'select', options: [
     { value: '0', label: 'Line art' },
     { value: '1', label: 'Pixels' },

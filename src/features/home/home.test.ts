@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { PlanLine, Routine, Session } from '../../db/types';
 import {
-  changeText, homeExtras, lastFinished, lastText, lineExtras, missedSession, needsBackup, nextSession, planText, prSummary,
+  changeText, homeExtras, lastFinished, lastText, leadReading, lineExtras, missedSession, needsBackup, nextSession, planText, prSummary,
   recapDetail, resultText, resumeDraft, splitPlan, stallText, stripTarget, topSets, weekStrip, weekSummary, weekSummaryText,
 } from './home';
 
@@ -159,6 +159,28 @@ describe('plan lines', () => {
     expect(planText(intervals)).toBe('6 × 400 m · 1:30–1:40');
     expect(planText({ ...intervals, item: { ...intervals.item, targetTimeSec: undefined } })).toBe('6 × 400 m');
     expect(planText({ ...lift(1, [1]), kind: 'checklist' })).toBe('');
+  });
+
+  test('lead reading: heaviest weight, else reps, hold or distance; nothing for checklists', () => {
+    expect(leadReading(lift(225, [5, 5, 5]))).toEqual({
+      value: '225', unit: 'lb', columns: [{ label: 'Sets', value: '3' }, { label: 'Reps', value: '5' }], detail: undefined, reps: [5, 5, 5],
+    });
+    // Sets that differ: no single rep count, and the full list is written out.
+    const mixed = leadReading(lift(225, [5, 5, 8]));
+    expect(mixed?.columns).toEqual([{ label: 'Sets', value: '3' }]);
+    expect(mixed?.detail).toBe('2 × 5 @ 225 lb, 1 × 8 @ 225 lb');
+    expect(leadReading(lift(undefined, [8, 8]))).toMatchObject({ value: '8', unit: 'reps', columns: [{ label: 'Sets', value: '2' }] });
+    const hold: PlanLine = { exerciseId: 'h', kind: 'hold', item: { exerciseId: 'h', sets: 2, reps: 40 }, sets: [40, 30].map((holdSec, i) => ({ exerciseId: 'h', setNo: i + 1, holdSec, done: false, skipped: false })) };
+    expect(leadReading(hold)).toMatchObject({ value: '40', unit: 's', detail: '1 × 40 s, 1 × 30 s', reps: [0, 0] });
+    const run: PlanLine = { exerciseId: 'r', kind: 'run', item: { exerciseId: 'r', sets: 1, reps: 1 }, sets: [{ exerciseId: 'r', setNo: 1, distanceM: 2414, done: false, skipped: false }] };
+    expect(leadReading(run)).toMatchObject({ value: '1.5', unit: 'mi', columns: [] });
+    const intervals: PlanLine = {
+      exerciseId: 'r', kind: 'run', item: { exerciseId: 'r', sets: 6, reps: 1, distanceM: 400, targetTimeSec: 90, targetTimeMaxSec: 100 },
+      sets: Array.from({ length: 6 }, (_, i) => ({ exerciseId: 'r', setNo: i + 1, distanceM: 400, done: false, skipped: false })),
+    };
+    expect(leadReading(intervals)).toMatchObject({ value: '6 × 400', unit: 'm', columns: [{ label: 'Target', value: '1:30–1:40' }] });
+    expect(leadReading({ ...lift(1, [1]), kind: 'checklist' })).toBeUndefined();
+    expect(leadReading(lift(225, []))).toBeUndefined();
   });
 
   test('change vs last time shows only increases: weight first, else reps at the same weight', () => {

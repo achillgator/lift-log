@@ -1,6 +1,6 @@
 <!--
-  The week as a barcode, Sunday to Saturday: a solid block is a finished workout, taller ticks a planned one, a hollow
-  block a missed one, small ticks a rest day, and one tall tick is today (a block once today's workout is finished).
+  The week as a barcode, Sunday to Saturday: a solid block is a finished workout, a bright cluster of ticks a planned one,
+  a hollow block a missed one, faint ticks a rest day, and one thick tick is today (a block once today's workout is finished).
 -->
 <script lang="ts" module>
   export interface BarcodeDay {
@@ -59,18 +59,20 @@
   button, .cell { display: flex; flex-direction: column; gap: var(--gap-2); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
   button { cursor: pointer; }
   button:active { opacity: 0.6; }
-  .code { position: relative; display: flex; align-items: flex-end; justify-content: space-evenly; width: 100%; height: 40px; border-bottom: 1px solid var(--tick); }
-  .tick { width: 1px; height: 6px; background: var(--tick); }
-  .planned .tick { height: 18px; background: var(--text-2); }
+  /* A printed code: every tick runs the full height; rest days are faint, a planned day is a brighter cluster. */
+  .code { position: relative; display: flex; align-items: stretch; justify-content: space-around; width: 100%; height: 40px; }
+  .tick { width: 1px; background: color-mix(in srgb, var(--tick) 55%, transparent); }
+  .planned { justify-content: center; gap: 4px; }
+  .planned .tick { width: 2px; background: var(--text); }
   .block {
     position: absolute; inset: 0 calc(50% - 12px); border: 1px solid transparent; transform-origin: bottom; transform: scaleY(0.15); opacity: 0;
     transition: transform calc(var(--motion) * 1.2) cubic-bezier(0.22, 1, 0.36, 1), opacity calc(var(--motion) * 0.6);
   }
   .done .block, .missed .block { transform: none; opacity: 1; }
   .done .block { background: var(--text); }
-  .missed .block { bottom: 4px; border-color: var(--tick); }
-  .done .tick, .missed .tick { visibility: hidden; }
-  .today .mid { width: 3px; height: 40px; background: color-mix(in srgb, var(--accent) var(--today-tick), var(--text)); }
+  .missed .block { border-color: var(--tick); }
+  .done .tick:nth-child(n + 3):nth-child(-n + 5), .missed .tick:nth-child(n + 3):nth-child(-n + 5) { visibility: hidden; }
+  .today .mid { width: 4px; background: color-mix(in srgb, var(--accent) var(--today-tick), var(--text)); }
   .letter { text-align: center; font-size: 0.75rem; line-height: 1; color: var(--text-2); }
   .now { color: var(--text); font-weight: 600; }
   .footnote { margin-top: 12px; }

@@ -22,7 +22,7 @@
     border: 0;
     border-radius: var(--radius);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -32,7 +32,7 @@
   }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: default; }
-  .start { min-height: 52px; background: var(--accent); color: var(--on-accent); }
+  .start { min-height: 56px; background: var(--accent); color: var(--on-accent); }
   .primary { background: var(--text); color: var(--bg); }
   .secondary { background: var(--surface-2); color: var(--text); }
   .plain { background: transparent; color: var(--text); }

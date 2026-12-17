@@ -111,7 +111,7 @@
   }
   .sheet.dragging { transition: none; }
   .bottom { max-height: 88dvh; border-top: 1px solid var(--tick); border-radius: var(--radius) var(--radius) 0 0; }
-  .full { background: linear-gradient(var(--bg), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--bg))); top: 0; padding-top: env(safe-area-inset-top); }
+  .full { top: 0; padding-top: env(safe-area-inset-top); }
   header { flex: none; touch-action: none; user-select: none; }
   .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--tick); margin: 6px auto 0; }
   .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: 0 8px; }

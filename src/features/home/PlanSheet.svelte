@@ -20,13 +20,13 @@
   {:else if preview.value && !preview.value.lines.length}
     <EmptyState message="This routine has no exercises yet. Add some in Settings → Routines." />
   {:else if preview.value}
-    <div class="card"><PlanLines lines={preview.value.lines} {name} {extras} /></div>
+    <div class="panels"><div class="panel plan"><PlanLines lines={preview.value.lines} {name} {extras} /></div></div>
     <p class="footnote note">Weights as they stand today. They update after each workout.</p>
   {/if}
 </Sheet>
 
 <style>
-  .card { padding: 0 var(--space); background: var(--surface); border-radius: var(--radius); }
+  .plan { padding-block: var(--gap-2); }
   .note { margin: 8px 0 24px; }
   .error { color: var(--danger); }
 </style>

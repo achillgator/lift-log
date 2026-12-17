@@ -218,6 +218,55 @@ export function planText(line: Pick<PlanLine, 'kind' | 'item' | 'sets'>): string
     .join(', ');
 }
 
+/** Where tapping a plan line goes: the lift's chart, or the runs. */
+export function openLine(line: Pick<PlanLine, 'kind' | 'exerciseId'>): string {
+  return line.kind === 'run' ? 'progress/runs' : `progress/lift/${encodeURIComponent(line.exerciseId)}`;
+}
+
+export interface LeadReading {
+  value: string;
+  unit: string;
+  columns: { label: string; value: string }[];
+  /** The full set list, only when the sets differ. */
+  detail?: string;
+  /** Planned reps of each set, for the ruler; 0 when a set has none. */
+  reps: number[];
+}
+
+/**
+ * The plan's first line as one large reading: the heaviest weight, else the reps, hold or distance. Nothing for
+ * checklists and lines without sets; Home then lists every line the same way.
+ */
+export function leadReading(line: Pick<PlanLine, 'kind' | 'item' | 'sets'>): LeadReading | undefined {
+  const { kind, item, sets } = line;
+  if (!sets.length || kind === 'checklist') return undefined;
+  const noReps = sets.map(() => 0);
+  const count = { label: 'Sets', value: String(sets.length) };
+  if (kind === 'run') {
+    if (sets.length > 1) {
+      const m = item.distanceM ?? sets[0].distanceM;
+      if (!m) return undefined;
+      const target = item.targetTimeSec ? `${formatClock(item.targetTimeSec)}${item.targetTimeMaxSec ? `–${formatClock(item.targetTimeMaxSec)}` : ''}` : undefined;
+      return { value: `${sets.length} × ${formatLb(m)}`, unit: 'm', columns: target ? [{ label: 'Target', value: target }] : [], reps: noReps };
+    }
+    const mi = metersToMiles(sets[0].distanceM);
+    return mi ? { value: formatLb(mi), unit: 'mi', columns: [], reps: noReps } : undefined;
+  }
+  if (kind === 'hold') {
+    const secs = sets.map((s) => s.holdSec ?? 0);
+    const longest = Math.max(...secs);
+    if (!longest) return undefined;
+    return { value: String(longest), unit: 's', columns: [count], detail: secs.some((s) => s !== longest) ? planText(line) : undefined, reps: noReps };
+  }
+  const reps = sets.map((s) => s.targetReps ?? s.reps ?? 0);
+  const top = maxOf(sets.map((s) => s.targetWeightLb));
+  const same = sets.every((s, i) => s.targetWeightLb === sets[0].targetWeightLb && reps[i] === reps[0]);
+  const detail = same ? undefined : planText(line);
+  if (top) return { value: formatLb(top), unit: 'lb', columns: same && reps[0] ? [count, { label: 'Reps', value: String(reps[0]) }] : [count], detail, reps };
+  const most = Math.max(...reps);
+  return most ? { value: String(most), unit: most === 1 ? 'rep' : 'reps', columns: [count], detail, reps } : undefined;
+}
+
 /** Change vs last time in this routine, only when it went up: "+5 lb", else "+1 rep" at the same weight. */
 export function changeText(line: Pick<PlanLine, 'kind' | 'sets' | 'last'>): string | undefined {
   if (!isLift(line.kind) || !line.last?.sets.length) return undefined;

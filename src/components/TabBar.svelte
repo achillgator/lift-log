@@ -52,7 +52,7 @@
   }
   button:first-child { border-left: 0; }
   button:active { background: var(--surface-2); }
-  button[aria-current='page'] { color: var(--text); font-weight: 600; background: var(--surface-2); }
+  button[aria-current='page'] { color: var(--text); font-weight: 500; background: linear-gradient(var(--surface), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--surface-2))); }
   button:focus-visible { outline-offset: -4px; }
   .underline {
     position: absolute;
