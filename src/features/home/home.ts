@@ -28,21 +28,35 @@ export interface StripDay {
   day: number;
   isToday: boolean;
   done: boolean;
+  /** A routine is planned, today or later. */
   planned: boolean;
+  /** A planned day that passed without its workout. */
+  missed: boolean;
 }
 
-/** Sunday-to-Saturday strip for the current week: which days have a finished workout or a routine. */
-export function weekStrip(today: string, sessions: Pick<Session, 'date' | 'status'>[], routines: Pick<Routine, 'weekday' | 'archived'>[]): StripDay[] {
-  const doneDates = new Set(sessions.filter((s) => s.status === 'done').map((s) => s.date));
-  const plannedDays = new Set(routines.filter((r) => !r.archived && r.weekday !== undefined).map((r) => r.weekday));
-  return weekOf(today).map((date, i) => ({
-    date,
-    letter: 'SMTWTFS'[i],
-    day: parseDate(date).getDate(),
-    isToday: date === today,
-    done: doneDates.has(date),
-    planned: plannedDays.has(i),
-  }));
+/**
+ * Sunday-to-Saturday strip for the current week. A past planned day is missed unless something was finished
+ * that day, or its routine was made up later that week. Nothing is missed before the first finished workout.
+ */
+export function weekStrip(today: string, sessions: Pick<Session, 'date' | 'status' | 'routineId'>[], routines: RoutineLike[]): StripDay[] {
+  const finished = sessions.filter((s) => s.status === 'done');
+  const doneDates = new Set(finished.map((s) => s.date));
+  const firstDone = [...doneDates].sort()[0];
+  const days = weekOf(today);
+  return days.map((date, i) => {
+    const routine = routineOnWeekday(routines, i);
+    const done = doneDates.has(date);
+    const madeUp = !!routine && finished.some((s) => s.routineId === routine.id && s.date > date && s.date <= days[6]);
+    return {
+      date,
+      letter: 'SMTWTFS'[i],
+      day: parseDate(date).getDate(),
+      isToday: date === today,
+      done,
+      planned: !!routine && date >= today,
+      missed: !!routine && date < today && !done && !madeUp && firstDone !== undefined && date > firstDone,
+    };
+  });
 }
 
 /** The three plan extras from Settings; a missing switch is on. */
@@ -70,7 +84,7 @@ export interface DatedRoutine<R> { routine: R; date: string }
 /**
  * Missed-session offer: the most recent planned day, after the last finished workout and before today
  * (within MISSED_LOOKBACK_DAYS), whose routine is not today's. Nothing before the first finished workout,
- * and nothing once a workout is finished today.
+ * and nothing once a workout is finished today. Home also hides it while a workout is in progress.
  */
 export function missedSession<R extends RoutineLike>(
   today: string, routines: R[], finished: Pick<Session, 'date' | 'status'>[], lookbackDays = MISSED_LOOKBACK_DAYS,

@@ -59,7 +59,8 @@
   const draft = $derived(resumeDraft(drafts.value));
   const otherDrafts = $derived(drafts.value.filter((d) => d.id !== draft?.id));
   const doneToday = $derived(planned.value ? finished.value.find((s) => s.date === today && s.routineId === planned.value?.id) : undefined);
-  const missedRaw = $derived(planned.value ? missedSession(today, routines.value, finished.value) : undefined);
+  // Hidden while a workout is in progress (its Start would open a second one on top).
+  const missedRaw = $derived(planned.value && drafts.loaded && !draft ? missedSession(today, routines.value, finished.value) : undefined);
   const missed = $derived(missedRaw && missedDismissed !== missedKey(missedRaw.routine.id, missedRaw.date) ? missedRaw : undefined);
   const next = $derived(nextSession(today, routines.value));
   const recap = $derived(planned.value ? lastFinished(finished.value, planned.value.id) : lastFinished(finished.value));
@@ -171,13 +172,19 @@
       />
     {/if}
 
-    <section class="today" aria-label="Today's plan">
-      {#if preview.value?.lines.length}
-        <PlanLines lines={preview.value.lines} name={exerciseName} {extras} limit />
-      {:else if preview.loaded && !preview.error}
-        <p class="footnote empty">No exercises in {planned.value.name} yet. Add some in Settings → Routines.</p>
-      {/if}
-    </section>
+    {#if doneToday}
+      <!-- What was logged, not the plan: a preview now would show next time's raised targets. -->
+      {@const t = doneToday}
+      {#key t.id}<RecapCard sessionId={t.id} heading="Today's workout" routineName={routineName(t.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
+    {:else}
+      <section class="today" aria-label="Today's plan">
+        {#if preview.value?.lines.length}
+          <PlanLines lines={preview.value.lines} name={exerciseName} {extras} limit />
+        {:else if preview.loaded && !preview.error}
+          <p class="footnote empty">No exercises in {planned.value.name} yet. Add some in Settings → Routines.</p>
+        {/if}
+      </section>
+    {/if}
     <button type="button" class="quiet" onclick={() => (picking = true)}>Log something else</button>
   {:else if planned.loaded}
     {@render nextLine()}
@@ -189,7 +196,7 @@
   <section class="week" aria-label="This week">
     <ol class="strip">
       {#each strip as d (d.date)}
-        {@const label = `${formatDate(d.date)}${d.done ? ', workout logged' : d.planned ? ', routine planned' : ''}`}
+        {@const label = `${formatDate(d.date)}${d.done ? ', workout logged' : d.missed ? ', planned workout missed' : d.planned ? ', routine planned' : ''}`}
         {@const tappable = !!stripTarget(d.date, today, finished.value, routines.value)}
         <li class:today={d.isToday}>
           {#if tappable}
@@ -206,7 +213,7 @@
   </section>
 
   {#if planned.value}
-    {#if recap}
+    {#if recap && !doneToday}
       {#key recap.id}<RecapCard sessionId={recap.id} heading="Last {planned.value.name}" routineName={routineName(recap.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
     {/if}
     {@render nextLine()}
@@ -227,7 +234,7 @@
 {#snippet day(d: StripDay)}
   <span class="letter" aria-hidden="true">{d.letter}</span>
   <span class="day num" aria-hidden="true">{d.day}</span>
-  <span class="mark" class:done={d.done} class:planned={d.planned && !d.done} aria-hidden="true"></span>
+  <span class="mark" class:done={d.done} class:planned={d.planned && !d.done} class:missed={d.missed} aria-hidden="true"></span>
 {/snippet}
 
 {#snippet nextLine()}
@@ -302,6 +309,7 @@
   .mark { width: 8px; height: 8px; border-radius: 50%; }
   .mark.done { background: var(--accent); }
   .mark.planned { box-shadow: inset 0 0 0 1.5px var(--text-2); }
+  .mark.missed { height: 2px; margin: 3px 0; border-radius: 1px; background: var(--text-2); }
   .week-sum { margin: 8px 0 0; text-align: center; }
   .habits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
   .habit {

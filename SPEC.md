@@ -29,27 +29,33 @@ routine, Home shows "Rest day" plus a quiet Log anyway (see HOME).
 Training day (a routine is planned today), top to bottom:
 1. Today's date (small), then the session name as the title. "Logged today" joins the
    date once that routine is finished today.
-2. Missed-session offer: "Missed Day B Wed · Do it today?" when a planned day after
-   the last finished workout and before today (within 7 days) was skipped and its
-   routine isn't today's. Start begins it today; dismissing hides that offer (a UI
-   pref in localStorage).
+2. Missed-session offer: "Missed Day B Wed · Do it today?" when a planned day after the
+   last finished workout and before today (within 7 days) was skipped and its routine
+   isn't today's. Hidden while a workout is in progress. Start begins it today;
+   dismissing hides that offer (a UI pref in localStorage).
 3. Today's plan, read-only: each exercise with today's sets × reps @ weight exactly as
    Start would pre-fill them (auto-increase and derived lifts included), without
-   creating a draft. First 4 lines, then "+N more". Under each lift, three extras,
-   each behind its own Settings switch (all on by default): change vs last time
-   ("+5 lb", or "+1 rep" at the same weight; only when it went up); last result in
-   this routine ("last: 210 × 5,5,4"); a stall flag with the deload suggestion
-   ("Stalled 2 weeks · try 180 lb"). Runs show distance, or interval count with target
-   time. Tapping a line opens its chart in Progress. A quiet "Log something else" follows.
+   creating a draft. Once the routine is finished today, the recap of that workout takes
+   the plan's place (a preview would show next time's raised targets). First 4 lines,
+   then "+N more". Under each lift, three extras, each behind its own Settings switch
+   (all on by default): change vs last time ("+5 lb", or "+1 rep" at the same weight;
+   only when it went up); last result in this routine ("last: 210 × 5,5,4"); a stall
+   flag with the deload suggestion ("Stalled 2 weeks · try 180 lb"). Runs show distance,
+   or interval count with target time. Tapping a line opens its chart in Progress. A
+   quiet "Log something else" follows.
 4. The week: the Sunday–Saturday strip plus "N of M sessions · X min" (M = planned
-   weekdays; minutes from durationMin). Tapping a past day (or today) with a finished
-   workout opens it in History; a future planned day shows its plan.
-5. Recap of the last finished session of today's routine: date, routine, duration,
-   effort, pain flag, PRs hit, top set per lift, note. Tapping opens it in History.
-6. Next session: "Next: Day A · Mon"; tapping previews its full plan (read-only).
-   With no weekday routines: "Nothing planned this week. Give a routine a weekday."
-7. Habits: a compact row of today's habits (tap to toggle) at the very bottom, when
-   any exist. TODO (v1.1): the row opens the habits heatmap once it is built.
+   weekdays; minutes from durationMin). Each day is marked done (dot), planned (ring,
+   today or later) or missed (dash: a past planned day with no workout, unless its
+   routine was made up later that week; nothing before the first finished workout).
+   Tapping a past day (or today) with a finished workout opens it in History; a future
+   planned day shows its plan.
+5. Recap of the last finished session of today's routine (until it is finished today):
+   date, routine, duration, effort, pain flag, PRs hit, top set per lift, note. Tapping
+   opens it in History.
+6. Next session: "Next: Day A · Mon"; tapping previews its full plan (read-only). With
+   no weekday routines: "Nothing planned this week. Give a routine a weekday."
+7. Habits: a compact row of today's habits (tap to toggle) at the very bottom, when any
+   exist. TODO (v1.1): the row opens the habits heatmap once it is built.
 Start (Start <routine>) is pinned above the tab bar; title, plan and Start fit on the
 first screen and the rest scrolls. Once today's routine is finished, the pinned button
 becomes "View today's workout".
@@ -268,6 +274,8 @@ iOS/Safari can evict site storage, and users can clear website data, so protect 
 ### iOS-specific PWA details
 - `index.html`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<link rel="apple-touch-icon" href="...180x180.png">`, `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` (or `default`; test), `<meta name="theme-color">` for light and dark via media attributes.
 - Respect safe areas with `env(safe-area-inset-*)` for the top bar, bottom tab bar, and sheets.
+- As a Home Screen app, every page is at least `100vh` tall: on pages shorter than the screen, iOS otherwise places fixed bars too high and leaves a strip of background under the tab bar.
+- Toasts sit above the pinned Start / Resume bar, never on it.
 - Inputs: font-size at least 16px (prevents iOS zoom on focus). Prefer steppers; where typing is needed, use `inputmode="decimal"` / `"numeric"`.
 - Touch targets at least 44x44px. Mobile-first. No hover-only interactions.
 - Save every data-changing tap to IndexedDB immediately (logs are saved as drafts), so nothing is lost if the app is backgrounded or killed.

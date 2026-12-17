@@ -20,12 +20,37 @@ test('week strip marks today, finished days and planned weekdays', () => {
   const strip = weekStrip(
     '2026-11-05',
     [{ date: '2026-11-03', status: 'done' }, { date: '2026-11-04', status: 'draft' }],
-    [{ weekday: 1, archived: false }, { weekday: 5, archived: true }],
+    [rt('A', 4), rt('B', 6), rt('C', 5, 0, true)],
   );
   expect(strip.map((d) => d.letter).join('')).toBe('SMTWTFS');
   expect(strip.find((d) => d.isToday)?.date).toBe('2026-11-05');
   expect(strip.filter((d) => d.done).map((d) => d.date)).toEqual(['2026-11-03']);
-  expect(strip.filter((d) => d.planned).map((d) => d.date)).toEqual(['2026-11-02']);
+  expect(strip.filter((d) => d.planned).map((d) => d.date)).toEqual(['2026-11-05', '2026-11-07']);
+  expect(strip.filter((d) => d.missed)).toEqual([]);
+});
+
+describe('week strip: missed days', () => {
+  const missedDays = (today: string, sessions: Session[], routines = plan) => weekStrip(today, sessions, routines).filter((d) => d.missed).map((d) => d.date);
+
+  test('a planned day that passed without a workout is missed, and no longer counts as planned', () => {
+    const strip = weekStrip('2026-11-05', [done('2026-10-30', 'C')], plan);
+    expect(strip.filter((d) => d.missed).map((d) => d.date)).toEqual(['2026-11-02', '2026-11-04']);
+    expect(strip.filter((d) => d.planned).map((d) => d.date)).toEqual(['2026-11-06']);
+  });
+
+  test('today is never missed, and neither is a day with any finished workout', () => {
+    expect(missedDays('2026-11-04', [done('2026-10-30', 'C'), done('2026-11-02')])).toEqual([]);
+  });
+
+  test('a routine made up later that week clears its missed day', () => {
+    expect(missedDays('2026-11-05', [done('2026-10-30', 'C'), done('2026-11-03', 'A')])).toEqual(['2026-11-04']);
+  });
+
+  test('nothing is missed before the first finished workout, or for archived routines', () => {
+    expect(missedDays('2026-11-05', [])).toEqual([]);
+    expect(missedDays('2026-11-05', [done('2026-11-03', 'B')])).toEqual(['2026-11-04']);
+    expect(missedDays('2026-11-05', [done('2026-10-30', 'C')], [rt('A', 1, 0, true)])).toEqual([]);
+  });
 });
 
 test('extras switches default to on', () => {

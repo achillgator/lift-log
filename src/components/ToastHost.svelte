@@ -22,7 +22,7 @@
     position: fixed;
     left: var(--space);
     right: var(--space);
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: calc(64px + var(--pinned-bar, 0px) + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     flex-direction: column;
