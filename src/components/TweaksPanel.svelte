@@ -1,10 +1,14 @@
 <script lang="ts">
   import Button from './Button.svelte';
   import ListGroup from './ListGroup.svelte';
+  import { parseMs } from './motion';
   import { toasts } from './toasts.svelte';
   import { TWEAKS, applyTweaks, changedCss, loadTweaks, readDefaults, saveTweaks, type TweakValues } from './tweaks';
 
-  const defaults: TweakValues = readDefaults();
+  // The build's CSS minifier shortens some defaults (#ffffff to #fff, 250ms to .25s); the controls need the long form.
+  const longForm = (v: string) =>
+    /^#[0-9a-f]{3}$/i.test(v) ? `#${[...v.slice(1)].map((c) => c + c).join('')}` : /^[\d.]+s$/.test(v) ? `${parseMs(v)}ms` : v;
+  const defaults: TweakValues = Object.fromEntries(Object.entries(readDefaults()).map(([token, v]) => [token, longForm(v)]));
   let values = $state<TweakValues>(loadTweaks());
   let copied = $state('');
 
@@ -89,10 +93,10 @@
   .name { display: flex; flex-direction: column; font-size: 0.9375rem; }
   code { font-size: 0.75rem; color: var(--text-2); }
   .range { display: flex; align-items: center; gap: 8px; }
-  input[type='range'] { width: 130px; min-height: 44px; accent-color: var(--accent); }
-  input[type='color'] { width: 52px; height: 36px; border: 1px solid var(--separator); border-radius: 8px; background: none; padding: 2px; }
+  input[type='range'] { width: 130px; min-height: 44px; accent-color: var(--text); }
+  input[type='color'] { width: 52px; height: 36px; border: 1px solid var(--tick); border-radius: var(--radius); background: none; padding: 2px; }
   select { width: auto; max-width: 160px; }
   output { min-width: 5ch; text-align: right; font-size: 0.8125rem; color: var(--text-2); }
-  .actions { margin: -12px 0 24px; }
+  .actions { margin: calc(-1 * var(--gap-2)) 0 var(--gap-4); }
   .copied { padding: 12px; background: var(--surface); border-radius: var(--radius); font-size: 0.8125rem; overflow-x: auto; user-select: text; }
 </style>
