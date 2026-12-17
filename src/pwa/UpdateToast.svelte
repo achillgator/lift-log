@@ -14,7 +14,7 @@
 <style>
   .toast {
     position: fixed; left: var(--space); right: var(--space); z-index: 100;
-    bottom: calc(env(safe-area-inset-bottom) + 49px + var(--space));
+    bottom: calc(env(safe-area-inset-bottom) + 49px + var(--pinned-bar, 0px) + var(--space));
     display: flex; justify-content: center; pointer-events: none;
   }
   button {
