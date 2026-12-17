@@ -294,8 +294,9 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 **Color and surfaces**
 - Design tokens as CSS custom properties (`src/styles/tokens.css`): background, secondary background, surface, text, secondary text, separator, one accent, PR color, destructive red, and the five trophy tier colors. One accent; neutrals do the rest. Tier colors appear only on trophies.
 - Full dark mode via `prefers-color-scheme` (default to system), near-black background in dark mode, layered surfaces. All text passes WCAG AA (4.5:1).
-- Grouped, inset lists (iOS Settings style), with one group per exercise and never a card per set or cards inside cards. Consistent radii, hairline separators, no heavy borders. No glow or emoji anywhere. No gradients until DESIGN.md lands; the only possible exception is one full-screen background falloff behind all content (never on a component), and only if the design wide net picks it.
-- Translucent material only on the tab bar, until DESIGN.md lands and the design wide net decides whether the tab bar keeps it: `backdrop-filter: blur(20px) saturate(180%)` with a semi-transparent background (include the `-webkit-` prefix).
+- Grouped, inset lists (iOS Settings style), with one group per exercise and never a card per set or cards inside cards. Consistent radii, hairline separators, no heavy borders. No glow or emoji anywhere. No gradients until DESIGN.md lands; the only possible exception is one full-screen background falloff behind all content (never on a component), off by default and switched by a Tweak until DESIGN.md decides it.
+- The accent is only for Start (or Resume) and the main chart line: `Button`'s `start` variant. Main actions elsewhere use `primary` (off-white). Screens not restyled yet still use the accent for links and marks.
+- No translucent material: the tab bar is solid, with square tabs and a 2 px underline on the active one (a default until DESIGN.md locks it).
 
 **Layout**
 - 4/8pt spacing grid; consistent horizontal margins (16–20px).
@@ -306,6 +307,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Spring physics, not linear timing: `svelte/motion` (`spring`, `tweened`), `svelte/transition` (`fly`, `fade`, `scale`, `slide`), `animate:flip` for reordering. View Transitions API where supported (progressive enhancement).
 - Most transitions 200–300ms. A set tap shows its check in under 100ms; animation confirms, never delays. Gestures track the finger 1:1.
 - Press states: scale to about 0.96–0.98 on `:active`.
+- Sheets and toasts rise from the bottom and close in about two-thirds of their open time.
 - Charts draw in; a PR or trophy tier-up gets one short, restrained moment that plays once (DESIGN.md picks it; until then, a pulse or shimmer), never confetti or a loop.
 - Honor `prefers-reduced-motion` by swapping to simple fades.
 
@@ -313,7 +315,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Skip haptics: iOS Safari does not support `navigator.vibrate`, and the known workarounds are unreliable. Use strong visual feedback instead (press states, animated checks).
 
 **Tuning (dev-only Tweaks panel)**
-- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the list is numeral font, big-number size, accent, background warmth, radius, set-row height, chart line weight and motion speed.
+- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the open calls come first (numeral face: SF Pro Rounded, SF Pro or Outfit; hero weight; today-tick color; the full-screen falloff and its end color; line-art or pixel trophies), then big and hero number size, accent, background warmth, the surface steps, hairline color, side margin, radius, set-row height, chart line weight, motion speed and the remaining colors.
 - Changes apply app-wide through CSS variables and are stored in localStorage only, never Dexie. The panel has Reset and "Copy values" (only the changed tokens, as CSS).
 - Copied values get locked into `tokens.css` and DESIGN.md in the next session, then the panel is reset. The panel never ships as a user feature; it stays behind Settings → Components.
 
@@ -323,12 +325,12 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Smart defaults: sets pre-filled from the plan, steppers with press-and-hold acceleration.
 - Typo guard: a weight over 1.5× the target or over 500 lb shows an inline "Did you mean…?".
 - Launch: matching background color so there's no white flash; a simple, bold app icon glyph (no text).
-- Charts: every lift offers both views, e1RM and the top set actually lifted (weight × reps); smooth monotone interpolation between real values only, gaps across breaks longer than 3 weeks, tap-and-drag scrub with date + value. Until DESIGN.md lands: minimal (faint axis, no gridlines), accent color for the main series.
+- Charts: every lift offers both views, e1RM and the top set actually lifted (weight × reps); smooth monotone interpolation between real values only, gaps across breaks longer than 3 weeks, tap-and-drag scrub with date + value. Until DESIGN.md lands: tick-scale axes, no gridlines and no legend (lines carry their names), the accent for the main line, PRs as labelled hairline markers with the PR color in the readout, weekly volume as hairline bars.
 - Accessibility: semantic HTML, labels on icon buttons, visible focus states, sufficient contrast, scalable text.
 - Consistency over novelty: same radii, spacing, icon stroke width and animation curves everywhere. The same SetRow is used in logging, editing and history.
 
 ### Code organization
-- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListRow, Toast, Banner, EmptyState, SegmentedControl, TabBar, Trophy, ChartCard), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
+- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListGroup, ListRow, Switch, TextField, Toast, Banner, EmptyState, SegmentedControl, TabBar, SquareIconButton; the data graphics TickRuler, BarcodeStrip, RepTicks, Readout, ChartHeader, SessionCard and TrophyArt, which shows TrophyGlyph or TrophySprite; ChartCard, LineChart and BarChart live in `src/features/progress/`), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
 - TypeScript throughout. Components never talk to Dexie directly; they go through `src/db`.
 - Progression rules, e1RM, trophy tiers, stall rule, derived lifts, the paste-log parser and migrations are pure functions with Vitest tests.
 - Build the design-system primitives first (shown on a `#/kitchen-sink` page linked from Settings, with the Tweaks panel at the top), then the features on top, so the whole app inherits the same look.
