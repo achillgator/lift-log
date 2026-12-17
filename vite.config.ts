@@ -34,7 +34,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the whole app shell so it runs fully offline. User data lives only in IndexedDB.
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
         cleanupOutdatedCaches: true,
         navigateFallback: `${BASE}index.html`,
       },
