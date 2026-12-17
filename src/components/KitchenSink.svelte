@@ -1,20 +1,35 @@
 <script lang="ts">
   // #/kitchen-sink: every primitive in every state, with made-up data. Reached from Settings → Components.
   import type { LoggedSet } from '../db/types';
+  import type { Tiers } from '../lib/stats';
+  import BarChart from '../features/progress/BarChart.svelte';
+  import ChartCard from '../features/progress/ChartCard.svelte';
+  import LineChart, { type ChartSeries } from '../features/progress/LineChart.svelte';
   import Banner from './Banner.svelte';
+  import BarcodeStrip, { type BarcodeDay } from './BarcodeStrip.svelte';
   import Button from './Button.svelte';
+  import ChartHeader from './ChartHeader.svelte';
   import EmptyState from './EmptyState.svelte';
   import ListGroup from './ListGroup.svelte';
   import ListRow from './ListRow.svelte';
+  import Readout from './Readout.svelte';
+  import RepTicks from './RepTicks.svelte';
   import SegmentedControl from './SegmentedControl.svelte';
+  import SessionCard from './SessionCard.svelte';
   import SetRow from './SetRow.svelte';
   import Sheet from './Sheet.svelte';
+  import SquareIconButton from './SquareIconButton.svelte';
   import Stepper from './Stepper.svelte';
   import Switch from './Switch.svelte';
   import TabBar from './TabBar.svelte';
   import TextField from './TextField.svelte';
+  import TickRuler from './TickRuler.svelte';
   import Toast from './Toast.svelte';
+  import TrophyGlyph from './TrophyGlyph.svelte';
+  import TrophySprite from './TrophySprite.svelte';
   import TweaksPanel from './TweaksPanel.svelte';
+  import { addDays } from './format';
+  import { tierColor } from './tiers';
   import { toasts } from './toasts.svelte';
   import House from 'lucide-svelte/icons/house';
   import ChartLine from 'lucide-svelte/icons/chart-line';
@@ -46,6 +61,53 @@
   let bottomOpen = $state(false);
   let fullOpen = $state(false);
   let tab = $state('home');
+  let square = $state('chart');
+  let tierUpRun = $state(0);
+
+  // Made-up trophies at a made-up 158.4 lb: one per tier, plus the states without a rank.
+  const BW = 158.4;
+  const SQUAT: Tiers = [1, 1.25, 1.5, 1.75, 2];
+  const trophies: { name: string; e1rmLb?: number; bodyweightLb?: number; tiers: Tiers }[] = [
+    { name: 'Overhead press', e1rmLb: 93, bodyweightLb: BW, tiers: [0.5, 0.6, 0.75, 0.9, 1.05] },
+    { name: 'Squat', e1rmLb: 216, bodyweightLb: BW, tiers: SQUAT },
+    { name: 'Deadlift', e1rmLb: 286, bodyweightLb: BW, tiers: [1.25, 1.5, 1.75, 2, 2.5] },
+    { name: 'Platinum sample', e1rmLb: 290, bodyweightLb: BW, tiers: SQUAT },
+    { name: 'Diamond sample', e1rmLb: 331, bodyweightLb: BW, tiers: SQUAT },
+    { name: 'Unranked sample', e1rmLb: 135, bodyweightLb: BW, tiers: SQUAT },
+    { name: 'No bodyweight', e1rmLb: 169, tiers: SQUAT },
+    { name: 'Front squat', bodyweightLb: BW, tiers: SQUAT },
+  ];
+  const tierNames = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Unranked'];
+
+  // A made-up week, Sunday Nov 8 to Saturday Nov 14: one character per day.
+  // d done, p planned, m missed, . rest; "today" is the index of the current day.
+  const week = (marks: string, today: number): BarcodeDay[] =>
+    [...marks].map((m, i) => ({
+      date: addDays('2026-11-08', i), letter: 'SMTWTFS'[i], isToday: i === today, done: m === 'd', planned: m === 'p', missed: m === 'm',
+    }));
+
+  // A made-up squat history with a break of over three weeks.
+  const D = '2026-11-13';
+  const lift: [string, number, number][] = [
+    ['2026-08-17', 175, 150], ['2026-08-21', 181, 155], ['2026-08-24', 187, 160], ['2026-08-27', 193, 165],
+    ['2026-09-28', 175, 150], ['2026-10-05', 181, 155], ['2026-10-12', 178, 155], ['2026-10-19', 187, 160], ['2026-10-26', 192, 165],
+    ['2026-11-04', 198, 170], ['2026-11-06', 204, 175], ['2026-11-09', 210, 180], ['2026-11-11', 216, 185],
+  ];
+  const prs = ['2026-11-04', '2026-11-06', '2026-11-09', '2026-11-11'];
+  const liftSeries: ChartSeries[] = [
+    { key: 'top', name: 'Top set', tone: 'secondary', points: lift.map(([date, , w]) => ({ date, value: w })) },
+    { key: 'e1rm', name: 'e1RM', tone: 'main', markers: prs, points: lift.map(([date, e]) => ({ date, value: e })) },
+  ];
+  const describeLift = (date: string) => {
+    const p = lift.find(([d]) => d === date);
+    return p ? [`Top set ${p[2]} × 5`, `e1RM ${p[1]} lb`, ...(prs.includes(date) ? ['PR'] : [])] : [];
+  };
+  const bwPoints = Array.from({ length: 12 }, (_, i) => ({ date: addDays('2026-10-28', Math.round(i * 1.45)), value: 156.8 + i * 0.145 }));
+  const bwSeries: ChartSeries[] = [
+    { key: 'raw', tone: 'faint', points: bwPoints.map((p, i) => ({ date: p.date, value: p.value + [0.6, -0.4, 0.3, -0.7, 0.5][i % 5] })) },
+    { key: 'avg', tone: 'main', points: bwPoints },
+  ];
+  const volume = [12400, 13100, 12800, 0, 0, 11200, 13900, 14600, 14100, 15800, 16400, 14070].map((value, i) => ({ date: addDays('2026-08-23', i * 7), value }));
 </script>
 
 <div class="screen">
@@ -57,15 +119,112 @@
 
   <ListGroup header="Button">
     <div class="pad row-gap">
+      <Button variant="start">Start Day C</Button>
       <Button variant="primary">Primary</Button>
       <Button>Secondary</Button>
       <Button variant="plain">Plain</Button>
       <Button variant="danger">Delete</Button>
+      <Button variant="start" disabled>Start, disabled</Button>
       <Button variant="primary" disabled>Disabled</Button>
       <Button size="small">Small</Button>
       <Button variant="primary" block>Block</Button>
     </div>
   </ListGroup>
+
+  <h3 class="section">SquareIconButton: active, default, disabled</h3>
+  <div class="squares">
+    <SquareIconButton icon={ChartLine} label="Chart" active={square === 'chart'} onclick={() => (square = 'chart')} />
+    <SquareIconButton icon={History} label="History" active={square === 'history'} onclick={() => (square = 'history')} />
+    <SquareIconButton icon={Settings} label="Disabled" disabled />
+  </div>
+
+  <h3 class="section">Readout: hero, default, PR, empty</h3>
+  <div class="panels">
+    <div class="panel"><Readout size="hero" label="Volume" value="7,380" unit="lb" caption="48 min · 18 sets" /></div>
+    <div class="panel columns">
+      <Readout label="Time" value="48" unit="min" />
+      <Readout label="Sets" value="18" />
+    </div>
+    <div class="panel columns">
+      <Readout label="Squat" value="222" unit="lb" caption="190 × 5" pr />
+      <Readout label="Calories" />
+    </div>
+  </div>
+
+  <h3 class="section">TickRuler: each tier, Unranked, no bodyweight, no sets</h3>
+  <div class="panels">
+    {#each trophies as t (t.name)}<div class="panel"><TickRuler {...t} /></div>{/each}
+  </div>
+
+  <h3 class="section">TickRuler: tier-up (plays once)</h3>
+  <div class="panels">
+    {#key tierUpRun}<div class="panel"><TickRuler name="Bench press" fromLb={194} e1rmLb={201} bodyweightLb={BW} tiers={[0.75, 1, 1.25, 1.5, 1.75]} /></div>{/key}
+  </div>
+  <div class="replay"><Button size="small" onclick={() => (tierUpRun += 1)}>Play the tier-up again</Button></div>
+
+  <h3 class="section">Trophy art: line art, then pixels</h3>
+  <div class="panels">
+    {#each [TrophyGlyph, TrophySprite] as Art}
+      <div class="panel art">
+        {#each tierNames as name, i (name)}
+          <div style:color={tierColor(i < 5 ? i : -1)}><Art size={32} /><span class="caption">{name}</span></div>
+        {/each}
+      </div>
+    {/each}
+  </div>
+
+  <h3 class="section">BarcodeStrip: before today's workout, after it, with a missed day, rest day</h3>
+  <div class="panels">
+    <div class="panel"><BarcodeStrip days={week('.d.d.p.', 5)} summary="2 of 3 sessions · 97 min" onselect={() => {}} selectable={(date) => date <= D} /></div>
+    <div class="panel"><BarcodeStrip days={week('.d.d.d.', 5)} summary="3 of 3 sessions · 145 min" /></div>
+    <div class="panel"><BarcodeStrip days={week('.d.m.p.', 4)} summary="1 of 3 sessions · 51 min" /></div>
+    <div class="panel"><BarcodeStrip days={week('.d.d...', 4)} summary="2 of 2 sessions · 97 min" /></div>
+  </div>
+
+  <h3 class="section">RepTicks</h3>
+  <div class="panels">
+    <div class="panel tick-states">
+      {#each [
+        { label: 'Planned', p: { target: 5 } },
+        { label: 'Done', p: { target: 5, reps: 5, done: true } },
+        { label: 'Fewer reps', p: { target: 8, reps: 6, done: true } },
+        { label: 'Extra reps', p: { target: 8, reps: 10, done: true } },
+        { label: 'Skipped', p: { target: 5, skipped: true } },
+        { label: 'Drop set, 4 strict', p: { target: 8, reps: 8, strict: 4, done: true } },
+      ] as t (t.label)}
+        <div><span class="colon-label">{t.label}:</span><RepTicks {...t.p} /></div>
+      {/each}
+    </div>
+  </div>
+
+  <h3 class="section">ChartHeader: e1RM, top set, PR now, no data</h3>
+  <div class="panels">
+    <div class="panel"><ChartHeader now="216" unit="lb" next="Gold at 238" /></div>
+    <div class="panel"><ChartHeader now="180 × 5" nextLabel="Best" next="185 × 5" /></div>
+    <div class="panel"><ChartHeader now="185 × 5" pr nextLabel="Last best" next="180 × 5" /></div>
+    <div class="panel"><ChartHeader /></div>
+  </div>
+
+  <h3 class="section">Charts</h3>
+  <ChartCard title="Squat">
+    <ChartHeader now="216" unit="lb" next="Gold at 238" pr />
+    <LineChart series={liftSeries} from="2026-08-13" to={D} today={D} describe={describeLift} summary={['Latest top set 185 × 5']} label="Sample squat chart. Use arrow keys to step through sessions." height={200} />
+  </ChartCard>
+  <ChartCard title="Bodyweight">
+    <LineChart series={bwSeries} from="2026-10-28" to={D} today={D} describe={(date) => [`Average ${(bwPoints.find((p) => p.date === date)?.value ?? 0).toFixed(1)} lb`]} summary={['7-day average 158.4 lb']} yFormat={(v) => v.toFixed(1)} label="Sample bodyweight chart. Use arrow keys to step through weigh-ins." />
+  </ChartCard>
+  <ChartCard title="Weekly volume">
+    <BarChart bars={volume} today={D} describe={(i) => [`Week ${i + 1}`, `${volume[i].value.toLocaleString('en-US')} lb`]} summary={['This week 14,070 lb']} yFormat={(v) => `${(v / 1000).toFixed(1)}k`} label="Sample weekly volume. Use arrow keys to step through weeks." />
+  </ChartCard>
+  <ChartCard title="Empty chart" empty="Nothing logged for Row yet. Log a session with Row to see your top set and e1RM." />
+
+  <h3 class="section">SessionCard: PR, normal, pain noted, in progress</h3>
+  <div class="stack cards">
+    <SessionCard date="2026-11-11" routine="Day B" detail="46 min · 18 sets · 6,950 lb" tops={[{ name: 'Squat', set: '185 × 5', pr: true }, { name: 'Overhead press', set: '80 × 5' }]} onclick={() => {}} />
+    <SessionCard date="2026-11-09" routine="Day A" detail="51 min · 17 sets · 7,120 lb" tops={[{ name: 'Deadlift', set: '245 × 5' }]} />
+    <SessionCard date="2026-11-06" routine="Day C" detail="49 min · 18 sets · 6,880 lb" pain />
+    <SessionCard date="2026-11-13" routine="Day C" detail="2 of 18 sets" draft onclick={() => {}} />
+  </div>
 
   <ListGroup header="Stepper (press and hold to speed up)">
     <div class="pad row-gap">
@@ -125,7 +284,7 @@
     </div>
   </ListGroup>
 
-  <h3 class="label">Banner</h3>
+  <h3 class="section">Banner</h3>
   <Banner title="Back up your log" message="Last export was 9 days ago." actionLabel="Export" onaction={() => {}} ondismiss={() => {}} />
   <Banner tone="warning" title="Missed reps two weeks running" message="Try 10% lighter next time?" actionLabel="Accept" onaction={() => {}} ondismiss={() => {}} />
   <Banner tone="danger" title="Couldn't read that file" message="Nothing was imported. Your data is safe." />
@@ -134,7 +293,7 @@
     <EmptyState message="No workouts yet." actionLabel="Log today" onaction={() => {}} />
   </ListGroup>
 
-  <h3 class="label">Toast</h3>
+  <h3 class="section">Toast</h3>
   <div class="stack toasts">
     <Toast message="Set removed" onundo={() => {}} ondismiss={() => {}} />
     <Toast message="Workout saved" />
@@ -142,7 +301,7 @@
     <Button onclick={() => toasts.show('Sample toast with Undo', { undo: () => toasts.show('Undone') })}>Show a live toast</Button>
   </div>
 
-  <h3 class="label">TabBar</h3>
+  <h3 class="section">TabBar</h3>
   <div class="tabbar-demo">
     <TabBar
       active={tab}
@@ -156,14 +315,10 @@
     />
   </div>
 
-  <h3 class="label">Sheet</h3>
+  <h3 class="section">Sheet</h3>
   <div class="row-gap">
     <Button onclick={() => (bottomOpen = true)}>Open bottom sheet</Button>
     <Button onclick={() => (fullOpen = true)}>Open full sheet</Button>
-  </div>
-  <div class="big">
-    <span class="big-number">1,240</span>
-    <span class="footnote">Big number (lb, made up)</span>
   </div>
 </div>
 
@@ -184,12 +339,23 @@
 {/if}
 
 <style>
-  .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; }
   .intro { margin-bottom: 24px; }
   .pad { padding: 12px var(--space); }
-  .label { margin: 0 0 8px; padding: 0 var(--space); font-size: 0.8125rem; font-weight: 400; text-transform: uppercase; color: var(--text-2); }
+  .section { margin: var(--gap-4) 0 var(--gap-2); padding: 0 var(--space); font-size: 0.9375rem; font-weight: 400; color: var(--text-2); }
+  /* Panels stack edge to edge with a 1 px seam, one reading each. */
+  .panels { display: flex; flex-direction: column; gap: 1px; background: var(--bg); border-radius: var(--radius); overflow: hidden; }
+  .panel { padding: var(--gap-4) var(--space); background: var(--surface); }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; }
+  .columns > :global(:last-child) { padding-left: var(--space); border-left: 1px dashed var(--separator); }
+  .squares { display: flex; gap: 1px; }
+  .replay { margin: var(--gap-2) 0 var(--gap-4); }
+  .art { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-3); }
+  .art > div { display: flex; flex-direction: column; align-items: center; gap: var(--gap-2); }
+  .tick-states { display: flex; flex-direction: column; gap: var(--gap-3); }
+  .tick-states > div { display: flex; align-items: center; justify-content: space-between; }
+  .cards { margin-bottom: var(--gap-4); }
   .toasts { margin-bottom: 24px; }
   /* Show the tab bar in place instead of fixed to the screen bottom. */
-  .tabbar-demo { position: relative; height: 56px; margin-bottom: 24px; transform: translateZ(0); overflow: hidden; border-radius: var(--radius); }
-  .big { display: flex; flex-direction: column; margin-top: 24px; }
+  .tabbar-demo { position: relative; height: calc(var(--tab-height) + 1px); margin-bottom: 24px; transform: translateZ(0); overflow: hidden; border-radius: var(--radius); }
 </style>

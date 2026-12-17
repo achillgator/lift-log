@@ -251,7 +251,7 @@
 {#if draft}
   {@const d = draft}
   <div class="pinned"><div class="pinned-inner">
-    <Button variant="primary" block onclick={() => go(`log/${d.id}`)}>Resume {routineName(d.routineId)}</Button>
+    <Button variant="start" block onclick={() => go(`log/${d.id}`)}>Resume {routineName(d.routineId)}</Button>
   </div></div>
 {:else if planned.value}
   {@const p = planned.value}
@@ -260,7 +260,7 @@
       {@const t = doneToday}
       <Button block onclick={() => go(`log/${t.id}/history`)}>View today's workout</Button>
     {:else}
-      <Button variant="primary" block disabled={starting} onclick={() => start(p.id)}>Start {p.name}</Button>
+      <Button variant="start" block disabled={starting} onclick={() => start(p.id)}>Start {p.name}</Button>
     {/if}
   </div></div>
 {/if}
@@ -319,7 +319,7 @@
   .habit[aria-pressed='true'] { background: var(--accent); color: var(--bg); font-weight: 600; }
   .pinned {
     position: fixed; left: 0; right: 0; z-index: 20;
-    bottom: calc(50px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tab-height) + 1px + env(safe-area-inset-bottom));
     padding: 8px var(--space);
     background: var(--bg);
   }

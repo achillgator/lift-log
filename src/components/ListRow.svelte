@@ -23,7 +23,7 @@
   </span>
   {#if value}<span class="value num">{value}</span>{/if}
   {#if trailing}{@render trailing()}{/if}
-  {#if chevron}<ChevronRight size={18} aria-hidden="true" class="chev" />{/if}
+  {#if chevron}<ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" class="chev" />{/if}
 {/snippet}
 
 {#if href}
@@ -55,9 +55,10 @@
   .interactive:active { background: var(--surface-2); }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .label { overflow: hidden; text-overflow: ellipsis; }
-  .detail { font-size: 0.8125rem; color: var(--text-2); }
+  .detail { margin-top: 2px; font-size: 0.8125rem; color: var(--text-2); }
   .value { color: var(--text-2); }
-  .accent .label { color: var(--accent); }
+  /* An action row: the weight marks it, since the accent color is only for Start and the main chart line. */
+  .accent .label { font-weight: 600; }
   .danger .label { color: var(--danger); }
-  .row :global(.chev) { color: var(--text-2); flex: none; }
+  .row :global(.chev) { color: var(--text-3); flex: none; }
 </style>

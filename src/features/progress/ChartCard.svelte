@@ -16,8 +16,8 @@
 </section>
 
 <style>
-  .card { background: var(--surface); border-radius: var(--radius); padding: 12px var(--space) 10px; margin: 0 0 12px; scroll-margin-top: 12px; transition: box-shadow 300ms; }
-  .card.highlight { box-shadow: 0 0 0 2px var(--accent); }
-  h2 { font-size: 1.0625rem; font-weight: 600; margin: 0 0 4px; }
-  .empty { margin: 4px 0 6px; color: var(--text-2); font-size: 0.9375rem; }
+  .card { background: var(--surface); border-radius: var(--radius); padding: var(--gap-3) var(--space); margin: 0 0 var(--gap-3); scroll-margin-top: 12px; transition: box-shadow 300ms; }
+  .card.highlight { box-shadow: inset 0 0 0 1px var(--text); }
+  h2 { font-size: 1.0625rem; font-weight: 600; margin: 0 0 var(--gap-2); }
+  .empty { margin: 0; color: var(--text-2); font-size: 0.9375rem; }
 </style>

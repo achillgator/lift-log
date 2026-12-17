@@ -9,7 +9,7 @@
   import { go } from '../../lib/router';
   import { toLocalDate } from '../../lib/stats';
   import { load } from '../progress/load';
-  import TrophyGlyph from './TrophyGlyph.svelte';
+  import TrophyArt from '../../components/TrophyArt.svelte';
   import { buildTrophy, isTierUp, sortMainLifts, type TrophyView } from './trophy';
 
   const TIER_VARS = ['--tier-bronze', '--tier-silver', '--tier-gold', '--tier-platinum', '--tier-diamond'];
@@ -63,7 +63,7 @@
           <button type="button" class="open" onclick={() => go(`progress/lift/${encodeURIComponent(t.exerciseId)}`)}
             aria-label="{t.name}: {t.rank?.tierName ?? (t.e1rm === undefined ? 'no sets yet' : 'not ranked')}. Open chart.">
             <span class="top">
-              <span class="glyph"><TrophyGlyph size={22} /></span>
+              <span class="glyph"><TrophyArt tier={t.rank?.tier} size={24} /></span>
               {#if t.rank || t.e1rm === undefined}<span class="tier">{t.rank?.tierName ?? 'No sets'}</span>{/if}
             </span>
             <span class="name">{t.name}</span>

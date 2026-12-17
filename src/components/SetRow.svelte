@@ -1,8 +1,9 @@
 <script lang="ts">
   import Check from 'lucide-svelte/icons/check';
-  import Ellipsis from 'lucide-svelte/icons/ellipsis';
+  import ChevronDown from 'lucide-svelte/icons/chevron-down';
   import type { ExerciseKind, LoggedSet } from '../db/types';
   import Button from './Button.svelte';
+  import RepTicks from './RepTicks.svelte';
   import Stepper from './Stepper.svelte';
   import { formatClock, formatLb, metersToMiles, milesToMeters, parseClock } from './format';
   import { doneAsPlanned, setState, setSummary, toggleSet, typoGuard } from './setrow';
@@ -27,6 +28,10 @@
   const state = $derived(setState(set, kind));
   const summary = $derived(setSummary(set, kind));
   const weighted = $derived(kind === 'barbell' || kind === 'dumbbell');
+  const counted = $derived(weighted || kind === 'bodyweight');
+  // The same one-line summary, split so the numbers are big and their units small.
+  const parts = $derived(summary.split(/(\b(?:lb|reps|strict|mi|s)\b)/).filter(Boolean));
+  const isUnit = (part: string) => /^(lb|reps|strict|mi|s)$/.test(part);
   const suggestion = $derived(weighted && !set.skipped && set.weightLb !== keptWeight ? typoGuard(set.weightLb, set.targetWeightLb, weightStep) : undefined);
   const stateLabel = { planned: 'Planned', done: 'Done', edited: 'Done, edited', skipped: 'Skipped' } as const;
 
@@ -46,14 +51,17 @@
       onclick={() => onchange?.(toggleSet(set, kind))}
     >
       <span class="check" aria-hidden="true">
-        {#if set.done}<Check size={18} strokeWidth={3} />{:else}{set.setNo}{/if}
+        {#if set.done}<Check size={20} strokeWidth={2} />{:else}{set.setNo}{/if}
       </span>
-      <span class="summary num">{summary}</span>
+      <span class="reading">
+        <span class="summary num">{#each parts as part, i (i)}{#if isUnit(part)}<span class="u">{part}</span>{:else}{part}{/if}{/each}</span>
+        {#if counted}<RepTicks target={set.targetReps} reps={set.reps} strict={set.strictReps} done={set.done} skipped={set.skipped} />{/if}
+      </span>
       {#if state === 'edited'}<span class="tag">Edited</span>{/if}
       {#if state === 'skipped'}<span class="tag">Skipped</span>{/if}
     </button>
     <button type="button" class="more" aria-expanded={open} aria-label="Edit set {set.setNo}" onclick={() => (open = !open)}>
-      <Ellipsis size={20} aria-hidden="true" />
+      <span class="chev" class:open><ChevronDown size={20} strokeWidth={1.5} aria-hidden="true" /></span>
     </button>
   </div>
 
@@ -99,11 +107,12 @@
   .main { display: flex; align-items: center; min-height: var(--row-height); }
   .toggle {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 12px;
     min-height: var(--row-height);
-    padding: 0 0 0 var(--space);
+    padding: 8px 0 8px var(--space);
     border: 0;
     background: transparent;
     color: var(--text);
@@ -115,42 +124,46 @@
     flex: none;
     width: 28px;
     height: 28px;
-    border-radius: 50%;
+    border-radius: var(--radius);
     display: grid;
     place-items: center;
     font-size: 0.8125rem;
-    font-weight: 600;
     color: var(--text-2);
-    border: 2px solid var(--separator);
-    transition: background calc(var(--motion, 250ms) * 0.3), border-color calc(var(--motion, 250ms) * 0.3);
+    border: 1.5px solid var(--tick);
+    transition: transform calc(var(--motion) * 0.4) ease-out;
   }
-  .toggle:active .check { transform: scale(0.9); }
-  .summary { flex: 1; font-family: var(--font-num, inherit); font-weight: 600; }
-  .planned .summary { color: var(--text-2); font-weight: 400; }
-  .done .check, .edited .check { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-  .skipped .summary { text-decoration: line-through; color: var(--text-2); font-weight: 400; }
+  .toggle:active .check { transform: scale(0.92); }
+  .done .check, .edited .check { background: var(--text); border-color: var(--text); color: var(--bg); }
   .skipped .check { border-style: dashed; }
+  /* The check draws itself in; the state itself changes at once. */
+  .check :global(svg path) { stroke-dasharray: 24; animation: draw calc(var(--motion) * 0.6) ease-out both; }
+  @keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  .reading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .summary { font-size: 1.375rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; white-space: pre-wrap; }
+  .u { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+  .planned .summary { color: var(--text-2); font-weight: 400; }
+  .skipped .summary { color: var(--text-3); font-weight: 400; }
   .tag { font-size: 0.75rem; color: var(--text-2); padding-right: 4px; }
-  .edited .tag { color: var(--accent); }
   .more {
     flex: none;
     width: 44px;
     height: 44px;
-    margin-right: 4px;
+    margin-right: 8px;
     display: grid;
     place-items: center;
     border: 0;
     background: transparent;
-    color: var(--text-2);
+    color: var(--text-3);
     border-radius: var(--radius);
     cursor: pointer;
   }
+  .chev { display: grid; transition: transform calc(var(--motion) * 0.8) cubic-bezier(0.22, 1, 0.36, 1); }
+  .chev.open { transform: rotate(180deg); }
   .guard {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
-    padding: 0 var(--space) 8px calc(var(--space) + 40px);
+    padding: 0 8px 8px calc(var(--space) + 40px);
     color: var(--danger);
     font-size: 0.9375rem;
   }
@@ -158,7 +171,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 0 var(--space) 12px calc(var(--space) + 40px);
+    padding: 4px var(--space) 12px calc(var(--space) + 40px);
   }
   .actions { display: flex; gap: 4px; width: 100%; }
 </style>

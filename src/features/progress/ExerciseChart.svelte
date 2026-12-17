@@ -51,9 +51,9 @@
   const series = $derived.by((): ChartSeries[] => {
     if (!weighted) return [{ key: 'v', tone: 'main', points: shownSimple.map((p) => ({ date: p.date, value: p.value })) }];
     return [
-      { key: 'top', tone: 'secondary', points: shownBests.map((b) => ({ date: b.date, value: b.topWeightLb })) },
+      { key: 'top', name: 'Top set', tone: 'secondary', points: shownBests.map((b) => ({ date: b.date, value: b.topWeightLb })) },
       {
-        key: 'e1rm', tone: 'main', markers: prDates,
+        key: 'e1rm', name: 'e1RM', tone: 'main', markers: prDates,
         points: shownBests.filter((b) => b.e1rm !== undefined).map((b) => ({ date: b.date, value: b.e1rm! })),
       },
     ];
@@ -97,16 +97,4 @@
     label="{title} chart. Use arrow keys to step through sessions."
     animateKey={range}
   />
-  {#if weighted}
-    <p class="legend"><span class="key main"></span>e1RM <span class="key secondary"></span>Top set <span class="key pr"></span>PR</p>
-  {/if}
 </ChartCard>
-
-<style>
-  .legend { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 0.75rem; color: var(--text-2); }
-  .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-left: 6px; }
-  .key:first-child { margin-left: 0; }
-  .key.main { background: var(--accent); }
-  .key.secondary { background: var(--text-2); height: 1.5px; }
-  .key.pr { width: 8px; height: 8px; border-radius: 50%; background: var(--pr); }
-</style>
