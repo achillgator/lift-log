@@ -36,7 +36,7 @@
     padding: var(--gap-2) var(--gap-2) var(--gap-2) var(--space);
     margin-bottom: var(--gap-3);
     background: var(--surface);
-    border-radius: var(--radius);
+    border-radius: var(--panel-radius);
   }
   .tone { flex: none; display: grid; margin-right: var(--gap-1); color: var(--text-2); }
   .danger .tone, .danger strong { color: var(--danger); }

@@ -58,7 +58,7 @@
 
 <div class="trophy" style:--tier={tierColor(shown?.tier)}>
   <div class="head">
-    <span class="colon-label">{name}:</span>
+    <span class="colon-label">{name}</span>
     {#if shown}<span class="tier"><TrophyArt tier={shown.tier} size={20} />{shown.tierName}</span>{/if}
   </div>
   <p class="value">

@@ -9,26 +9,28 @@
   import { openLine, planText, type LeadReading } from './home';
   import { go } from '../../lib/router';
 
-  interface Props { line: PlanLine; lead: LeadReading; name: string; extras: HomeExtras; }
-  let { line, lead, name, extras }: Props = $props();
+  interface Props { line: PlanLine; lead: LeadReading; name: string; extras: HomeExtras; /** Sets of this lift done in today's workout so far. */ done?: number; }
+  let { line, lead, name, extras, done = 0 }: Props = $props();
 </script>
 
-<button type="button" class="panel lit" onclick={() => go(openLine(line))} aria-label="{name}, {planText(line)}. Open chart.">
+<button type="button" class="panel lit" onclick={() => go(openLine(line))} aria-label="{name}, {planText(line)}{done ? `, ${done} of ${lead.reps.length} sets done` : ''}. Open chart.">
   <span class="name">{name}</span>
   <span class="reading">
     <span class="value"><span class="hero-number">{lead.value}</span><span class="num-unit">{lead.unit}</span></span>
-    {#each lead.columns as c (c.label)}
-      <span class="col"><span class="label">{c.label}</span><span class="num">{c.value}</span></span>
-    {/each}
+    {#if lead.columns.length}
+      <span class="cols">
+        {#each lead.columns as c (c.label)}<span class="col"><span class="label">{c.label}</span><span class="num">{c.value}</span></span>{/each}
+      </span>
+    {/if}
   </span>
   {#if lead.detail}<span class="detail num">{lead.detail}</span>{/if}
   <PlanExtras {line} {extras} />
-  {#if lead.reps.length > 1}<span class="sets"><SetRuler reps={lead.reps} /></span>{/if}
+  {#if lead.reps.length > 1}<span class="sets"><SetRuler reps={lead.reps} {done} /></span>{/if}
 </button>
 
 <style>
   button {
-    display: flex; flex-direction: column; width: 100%; border: 0; border-radius: 0;
+    display: flex; flex-direction: column; width: 100%; border: 0;
     color: var(--text); font: inherit; text-align: left; cursor: pointer;
   }
   button:active { opacity: 0.8; }
@@ -38,6 +40,7 @@
   .value { flex: 1; white-space: nowrap; }
   .hero-number { margin-left: -0.04em; }
   .num-unit { color: var(--text); }
+  .cols { display: flex; gap: var(--gap-4); }
   .col { display: flex; flex-direction: column; gap: var(--gap-1); padding-bottom: 4px; white-space: nowrap; line-height: 1; }
   .label { font-size: 0.75rem; font-weight: 300; color: var(--text-2); }
   .detail { font-size: 0.9375rem; }

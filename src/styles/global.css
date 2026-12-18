@@ -8,7 +8,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; color: var(--text); overscroll-behavior: none; }
-html { background: var(--bg); }
+html { background: radial-gradient(circle, var(--dot) 0.7px, transparent 1px) 0 0 / 4px 4px, var(--bg); }
 body {
   font: 17px/1.35 var(--font-text);
   -webkit-tap-highlight-color: transparent;
@@ -30,7 +30,7 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 
 /* Height of the pinned Start / Resume bar on Home, so toasts sit above it, never on it. */
 :root { --pinned-bar: 0px; }
-:root:has(.pinned-space) { --pinned-bar: 72px; }
+:root:has(.pinned-space) { --pinned-bar: 80px; }
 
 /* Type scale (rem so text scales with the person's settings). */
 .title-large { margin: 0 0 4px; font-size: 2.125rem; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
@@ -38,7 +38,7 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 .headline { margin: 0; font-size: 1.0625rem; font-weight: 500; }
 .footnote { margin: 0; font-size: 0.8125rem; color: var(--text-2); }
 .caption { margin: 0; font-size: 0.75rem; color: var(--text-2); }
-/* Colon labels ("Volume:", "Next:") over a reading. */
+/* Labels over a reading ("Volume", "Next"), in sentence case without a colon. */
 .colon-label { margin: 0; font-size: 0.9375rem; font-weight: 400; color: var(--text-2); }
 /* Numbers: hierarchy comes from size. Light is only for the hero, so the big number never goes under Regular. */
 .big-number, .hero-number { font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.02em; }
@@ -52,11 +52,13 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-/* Panels: full-width, stacked with a dark seam, each lit by the falloff. The one lit panel fades from the ground to the
-   light and holds the screen's main reading; the others start half lit and fade back down. Flat while --falloff is 0%. */
-.panels { display: flex; flex-direction: column; gap: 2px; margin-inline: calc(var(--space) * -1); }
+/* Panels: rounded cards stacked with a dark seam, each lit by the falloff. The one lit panel fades from the ground to the
+   light and holds the screen's main reading; the others start half lit and fade back down. Flat while --falloff is 0%.
+   Good news (PRs, a weight going up) is the one color on a panel. */
+.panels { display: flex; flex-direction: column; gap: 3px; }
 .panel {
-  --text-2: var(--panel-text-2); --text-3: var(--panel-text-2); --tick: var(--panel-tick); --pr: var(--panel-pr);
+  --text: var(--panel-text); --text-2: var(--panel-text-2); --text-3: var(--panel-text-2); --tick: var(--panel-tick); --pr: var(--good);
+  border-radius: var(--panel-radius); color: var(--text);
   --separator: color-mix(in srgb, var(--text) 24%, transparent);
   --half-lit: color-mix(in srgb, var(--falloff-end) 70%, var(--bg)); --low-lit: color-mix(in srgb, var(--falloff-end) 36%, var(--bg));
   padding: var(--gap-4) var(--space);

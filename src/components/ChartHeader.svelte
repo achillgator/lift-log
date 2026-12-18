@@ -15,12 +15,12 @@
 
 <div class="head">
   <div>
-    <p class="colon-label">{label}:{#if pr}<span class="pr">PR</span>{/if}</p>
+    <p class="colon-label">{label}{#if pr}<span class="pr">PR</span>{/if}</p>
     <p class="value"><span class="big-number" class:none={!now}>{now || '—'}</span>{#if now && unit}<span class="num-unit">{unit}</span>{/if}</p>
   </div>
   {#if next}
     <div class="next">
-      <p class="colon-label">{nextLabel}:</p>
+      <p class="colon-label">{nextLabel}</p>
       <p class="second num">{next}</p>
     </div>
   {/if}

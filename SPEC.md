@@ -23,7 +23,7 @@ no rest timer and no wake lock.
   ramp-up sets.
 - Default settings.
 No real person's plan, numbers or dates anywhere in the code. On a day with no
-routine, Home shows "Rest day" plus a quiet Log anyway (see HOME).
+routine, Home shows "Rest day" plus a Log anyway key (see HOME).
 
 ### HOME (v2): a plan you read before training, not a dashboard.
 Training day (a routine is planned today), top to bottom:
@@ -44,10 +44,13 @@ Training day (a routine is planned today), top to bottom:
    only when it went up); last result in this routine ("last: 210 × 5,5,4"); a stall
    flag with the deload suggestion ("Stalled 2 weeks · try 180 lb"). Runs show distance,
    or interval count with target time. Tapping a line opens its chart in Progress. A
-   quiet "Log something else" follows.
-4. The week: the Sunday–Saturday barcode strip plus readings for sessions ("N / M", M =
-   planned weekdays) and minutes (from durationMin). Each day is marked done (solid
-   block), planned (bright ticks, today or later) or missed (hollow block: a past planned day with no workout, unless its
+   square + key beside the title is "Log something else" ("Log anyway" on a rest day).
+   During a workout of today's routine, the first line's ruler fills set by set.
+4. The week: a Sunday–Saturday chart plus readings for sessions ("N / M", M = planned
+   weekdays) and minutes (from durationMin). Each finished workout is a vertical line
+   whose height is its length, against a scale of at least 60 min marked at the top;
+   rest days stay empty; planned days (today or later) are a dashed slot; missed is a
+   small hollow square (a past planned day with no workout, unless its
    routine was made up later that week; nothing before the first finished workout).
    Tapping a past day (or today) with a finished workout opens it in History; a future
    planned day shows its plan.
@@ -62,7 +65,7 @@ Start (Start <routine>) is pinned above the tab bar; title, plan and Start fit o
 first screen and the rest scrolls. Once today's routine is finished, the pinned button
 becomes "View today's workout".
 Rest day: title "Rest day", the next-session line, a recap of the most recent finished
-workout, the week, then a quiet "Log anyway".
+workout, then the week.
 During a session: launching the app on Home while a draft exists opens the Log
 directly (the newest draft). The Log's top-left "‹ Home" goes back; Home then shows a
 pinned "Resume <routine>" in place of Start (older drafts still get a banner).
@@ -297,9 +300,9 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Design tokens as CSS custom properties (`src/styles/tokens.css`): background, secondary background, surface, text, secondary text, separator, one accent, PR color, destructive red, and the five trophy tier colors. One accent; neutrals do the rest. Tier colors appear only on trophies.
 - Full dark mode via `prefers-color-scheme` (default to system), near-black background in dark mode, layered surfaces. All text passes WCAG AA (4.5:1).
 - Grouped, inset lists (iOS Settings style), with one group per exercise and never a card per set or cards inside cards. Consistent radii, hairline separators, no heavy borders. No glow or emoji anywhere.
-- Panels carry the look where you read (Home so far; the other screens follow): full-width, stacked with a 2 px dark seam on a near-black ground, each lit by one warm falloff (`.panels`, `.panel` in global.css). One `lit` panel per screen fades from the ground to the light and holds the main reading; the others start half lit and fade down. Small text, ticks and the PR color are stronger on panels, so text keeps 4.5:1 on the light end. The falloff is the only gradient besides the active tab, which uses the same light: never on text, buttons or banners. A Tweak turns it off.
-- The accent is only for Start (or Resume) and the main chart line: `Button`'s `start` variant. Main actions elsewhere use `primary` (off-white). Screens not restyled yet (all but Home) still use the accent for links and marks.
-- No translucent material: the tab bar is solid, with square tabs and a 2 px underline on the active one (a default until DESIGN.md locks it).
+- Panels carry the look where you read (Home so far; the other screens follow): rounded cards (`--panel-radius`) stacked with a 3 px dark seam on a near-black ground with a faint dot grid, each lit by one warm falloff (`.panels`, `.panel` in global.css). One `lit` panel per screen fades from the ground to the light and holds the main reading; the others start half lit and fade down. Text and ticks are stronger on panels, so text keeps 4.5:1 down to the light end. Labels are sentence case without colons. The falloff is the only gradient besides lit keys: never on text or banners. A Tweak turns it off.
+- Almost colorless: the one color on Home is a muted green (`--good`) for good news, a PR or a weight going up (on panels it replaces the PR color). The orange accent is only the main chart line; screens not restyled yet (all but Home) still use it for links and marks. Start (or Resume) is `Button`'s `start` variant, a lit key; main actions elsewhere use `primary` (off-white).
+- Keys, not flat buttons: square tiles with a faint lower edge; the active or main one is lit from below with a bright 2 px lower edge (`SquareIconButton`, Start, the tabs). The tab bar is a solid tray of four such keys. No translucent material.
 
 **Layout**
 - 4/8pt spacing grid; consistent horizontal margins (16–20px).
@@ -318,7 +321,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Skip haptics: iOS Safari does not support `navigator.vibrate`, and the known workarounds are unreliable. Use strong visual feedback instead (press states, animated checks).
 
 **Tuning (dev-only Tweaks panel)**
-- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the open calls come first (numeral face and text face; hero weight; today-tick color; the panel gradient and its light color; line-art or pixel trophies), then big and hero number size, accent, background warmth, the surface steps, hairline color, side margin, radius, set-row height, chart line weight, motion speed and the remaining colors.
+- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the open calls come first (numeral face and text face; hero weight; the panel gradient and its light color; line-art or pixel trophies), then big and hero number size, accent, background warmth, the surface steps, hairline color, side margin, radius, set-row height, chart line weight, motion speed and the remaining colors.
 - Changes apply app-wide through CSS variables and are stored in localStorage only, never Dexie. The panel has Reset and "Copy values" (only the changed tokens, as CSS).
 - Copied values get locked into `tokens.css` and DESIGN.md in the next session, then the panel is reset. The panel never ships as a user feature; it stays behind Settings → Components.
 
@@ -333,7 +336,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Consistency over novelty: same radii, spacing, icon stroke width and animation curves everywhere. The same SetRow is used in logging, editing and history.
 
 ### Code organization
-- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListGroup, ListRow, Switch, TextField, Toast, Banner, EmptyState, SegmentedControl, TabBar, SquareIconButton; the data graphics TickRuler, SetRuler, BarcodeStrip, RepTicks, Readout, ChartHeader, SessionCard and TrophyArt, which shows TrophyGlyph or TrophySprite; ChartCard, LineChart and BarChart live in `src/features/progress/`), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
+- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListGroup, ListRow, Switch, TextField, Toast, Banner, EmptyState, SegmentedControl, TabBar, SquareIconButton; the data graphics TickRuler, SetRuler, WeekChart, RepTicks, Readout, ChartHeader, SessionCard and TrophyArt, which shows TrophyGlyph or TrophySprite; ChartCard, LineChart and BarChart live in `src/features/progress/`), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
 - TypeScript throughout. Components never talk to Dexie directly; they go through `src/db`.
 - Progression rules, e1RM, trophy tiers, stall rule, derived lifts, the paste-log parser and migrations are pure functions with Vitest tests.
 - Build the design-system primitives first (shown on a `#/kitchen-sink` page linked from Settings, with the Tweaks panel at the top), then the features on top, so the whole app inherits the same look.

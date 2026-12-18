@@ -1,4 +1,4 @@
-<!-- One reading: a colon label over a number with a small unit on its baseline. -->
+<!-- One reading: a short label over a number with a small unit on its baseline. -->
 <script lang="ts">
   interface Props {
     label: string;
@@ -14,7 +14,7 @@
 </script>
 
 <div class="readout">
-  <p class="colon-label">{label}:{#if pr}<span class="pr">PR</span>{/if}</p>
+  <p class="colon-label">{label}{#if pr}<span class="pr">PR</span>{/if}</p>
   <p class="value">
     <span class={size === 'hero' ? 'hero-number' : 'big-number'} class:none={!value}>{value || '—'}</span>{#if value && unit}<span class="num-unit">{unit}</span>{/if}
   </p>

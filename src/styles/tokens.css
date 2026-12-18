@@ -10,19 +10,23 @@
   /* Hairlines are decorative; ticks carry data. */
   --separator: #cfc7ba; --tick: #7d7465;
 
-  /* The accent is only for Start (or Resume) and the main chart line. --pr marks PRs, never a zero or a warning. */
-  --accent: #b43f0f; --on-accent: #ffffff; --pr: #6a3fd6; --danger: #b3261e;
+  /* The accent is only for the main chart line. --good marks good news on Home (PRs, a weight going up);
+     --pr marks PRs elsewhere, never a zero or a warning. */
+  --accent: #b43f0f; --on-accent: #ffffff; --good: #256033; --pr: #6a3fd6; --danger: #b3261e;
 
   /* Tiers: only on trophy surfaces, always with the tier name written. */
   --tier-bronze: #8a5a32; --tier-silver: #5f666d; --tier-gold: #7d5e12; --tier-platinum: #3a6e69; --tier-diamond: #3e62ae;
 
   /* The falloff: every panel fades between the ground and this warm light (see .panel in global.css).
-     Small text, ticks and the PR color are stronger on a panel, so they pass on its light end too. */
+     Text and ticks are stronger on a panel, so they pass on its light end too. */
   --falloff: 100%; --falloff-end: #d9cfbd;
-  --panel-text-2: #4d463c; --panel-tick: #6b6253; --panel-pr: #5a31c0;
+  --panel-text: #1a1714; --panel-text-2: #4d463c; --panel-tick: #6b6253;
+  /* The light at the bottom of a lit key (the active tab, Start): dimmer than a panel's, for its small label. */
+  --key-light: color-mix(in srgb, var(--falloff-end) 80%, var(--surface-2));
+  /* The faint dot grid on the ground. */
+  --dot: rgb(0 0 0 / 0.07);
 
   /* Open calls, each a Tweak. The percentages are how much of the second color shows: 0% is off, 100% is on. */
-  --today-tick: 0%;
   --trophy-sprite: 0;
   --font-text: Outfit,-apple-system,system-ui,sans-serif;
   --font-num: Outfit,-apple-system,system-ui,sans-serif;
@@ -30,7 +34,7 @@
 
   /* Sizes */
   --big-number: 2.25rem; --hero-number: 3.75rem;
-  --space: 20px; --radius: 0px; --row-height: 56px; --tab-height: 56px;
+  --space: 20px; --radius: 4px; --panel-radius: 18px; --row-height: 56px; --tab-height: 64px;
   --chart-line: 3px; --motion: 250ms;
 
   /* Spacing ladder: label to value, row to row, inside a panel, panel to panel, section to section. */
@@ -41,8 +45,9 @@
     --bg: #050504; --surface: #171512; --surface-2: #2a261f;
     --text: #f2efe9; --text-2: #b9b2a5; --text-3: #a39c90;
     --separator: #4a443c; --tick: #8a8276;
-    --accent: #ff531e; --on-accent: #141312; --pr: #b38bff; --danger: #ff7a6e;
+    --accent: #ff531e; --on-accent: #141312; --good: #a8e6b5; --pr: #b38bff; --danger: #ff7a6e;
     --tier-bronze: #ba8963; --tier-silver: #8e959c; --tier-gold: #c9982e; --tier-platinum: #619e99; --tier-diamond: #7092d7;
-    --falloff-end: #665d4c; --panel-text-2: #e0d9cc; --panel-tick: #cfc7b8; --panel-pr: #c9b0ff;
+    --falloff-end: #857963; --panel-text: #ffffff; --panel-text-2: #f7f3ec; --panel-tick: #e4ddd0;
+    --dot: rgb(255 255 255 / 0.07);
   }
 }

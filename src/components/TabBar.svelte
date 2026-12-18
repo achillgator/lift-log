@@ -1,9 +1,9 @@
+<!-- The tabs as a tray of square keys: each a flat dark tile, the active one lit with a bright lower edge. -->
 <script lang="ts">
   import type { Component } from 'svelte';
   interface Tab { id: string; label: string; icon?: Component<{ size?: number; strokeWidth?: number; 'aria-hidden'?: string }> }
   interface Props { tabs: Tab[]; active: string; onselect: (id: string) => void; }
   let { tabs, active, onselect }: Props = $props();
-  const index = $derived(tabs.findIndex((t) => t.id === active));
 </script>
 
 <nav class="tabbar" aria-label="Main">
@@ -13,9 +13,6 @@
       <span>{tab.label}</span>
     </button>
   {/each}
-  {#if index >= 0}
-    <span class="underline" aria-hidden="true" style:width="{100 / tabs.length}%" style:transform="translateX({index * 100}%)"></span>
-  {/if}
 </nav>
 
 <style>
@@ -25,15 +22,16 @@
     right: 0;
     bottom: 0;
     z-index: 30;
-    display: flex;
-    padding-bottom: env(safe-area-inset-bottom);
-    background: var(--surface);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--bg);
     border-top: 1px solid var(--separator);
   }
   button {
-    flex: 1 1 0;
     min-width: 0;
-    height: var(--tab-height);
+    height: calc(var(--tab-height) - 12px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -41,26 +39,22 @@
     gap: var(--gap-1);
     padding: 0;
     border: 0;
-    border-left: 1px solid var(--separator);
-    background: none;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--text) 16%, transparent);
     color: var(--text-2);
     font: inherit;
     font-size: 0.6875rem;
-    font-weight: 400;
     line-height: 1;
     cursor: pointer;
+    transition: transform calc(var(--motion) * 0.4) ease-out;
   }
-  button:first-child { border-left: 0; }
-  button:active { background: var(--surface-2); }
-  button[aria-current='page'] { color: var(--text); font-weight: 500; background: linear-gradient(var(--surface), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--surface-2))); }
+  button:active { transform: scale(0.97); }
+  button[aria-current='page'] {
+    color: var(--text);
+    font-weight: 500;
+    background: linear-gradient(var(--surface-2), color-mix(in srgb, var(--key-light) var(--falloff), var(--surface-2)));
+    box-shadow: inset 0 -2px 0 var(--text);
+  }
   button:focus-visible { outline-offset: -4px; }
-  .underline {
-    position: absolute;
-    top: calc(var(--tab-height) - 2px);
-    left: 0;
-    height: 2px;
-    background: var(--text);
-    transition: transform calc(var(--motion) * 0.9) cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
 </style>

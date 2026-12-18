@@ -30,10 +30,6 @@ export const TWEAKS: Tweak[] = [
     { value: '400', label: 'Regular' },
     { value: '600', label: 'Semibold' },
   ] },
-  { token: '--today-tick', label: 'Today tick', type: 'select', options: [
-    { value: '0%', label: 'Off-white' },
-    { value: '100%', label: 'Orange' },
-  ] },
   { token: '--falloff', label: 'Panel gradient', type: 'select', options: [
     { value: '100%', label: 'On' },
     { value: '0%', label: 'Off' },

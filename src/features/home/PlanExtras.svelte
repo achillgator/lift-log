@@ -19,6 +19,6 @@
 
 <style>
   .extra { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: var(--gap-1); font-size: 0.8125rem; color: var(--text-2); }
-  .up { color: var(--text); font-weight: 500; }
+  .up { color: var(--good); font-weight: 500; }
   .stall { flex-wrap: nowrap; align-items: center; gap: 6px; color: var(--text); }
 </style>

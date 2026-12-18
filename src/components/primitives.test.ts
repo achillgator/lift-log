@@ -2,7 +2,6 @@
 import { describe, expect, test } from 'vitest';
 import { render } from 'svelte/server';
 import type { LoggedSet } from '../db/types';
-import BarcodeStrip from './BarcodeStrip.svelte';
 import Banner from './Banner.svelte';
 import ChartHeader from './ChartHeader.svelte';
 import EmptyState from './EmptyState.svelte';
@@ -17,6 +16,7 @@ import Stepper from './Stepper.svelte';
 import Switch from './Switch.svelte';
 import TickRuler from './TickRuler.svelte';
 import Toast from './Toast.svelte';
+import WeekChart from './WeekChart.svelte';
 
 const set: LoggedSet = {
   id: 's1', sessionId: 'x', exerciseId: 'e', order: 0, setNo: 2,
@@ -102,12 +102,21 @@ describe('data graphics', () => {
     expect(count(body, /class="no num/g)).toBe(3);
     expect(count(body, /class="rep/g)).toBe(4 + 4 + 7);
     expect(count(render(SetRuler, { props: { reps: [0, 0] } }).body, /class="rep/g)).toBe(0);
+    expect(count(render(SetRuler, { props: { reps: [5, 5, 5], done: 2 } }).body, /class="set[^"]*done/g)).toBe(2);
   });
-  test('BarcodeStrip names every day and its state', () => {
-    const day = { letter: 'M', isToday: false, done: false, planned: false, missed: false };
-    const { body } = render(BarcodeStrip, { props: { days: [{ ...day, date: '2026-11-09', done: true }, { ...day, date: '2026-11-13', isToday: true, planned: true }] } });
-    expect(body).toContain('Mon Nov 9, workout logged');
+  test('WeekChart draws a line per workout, scaled to its length, and names every day', () => {
+    const day = { letter: 'M', isToday: false, minutes: [] as number[], planned: false, missed: false };
+    const { body } = render(WeekChart, { props: { days: [
+      { ...day, date: '2026-11-09', minutes: [45, 90] },
+      { ...day, date: '2026-11-11', missed: true },
+      { ...day, date: '2026-11-13', isToday: true, planned: true },
+    ] } });
+    expect(body).toContain('Mon Nov 9, 2 workouts logged, 45 min and 90 min');
+    expect(body).toContain('Wed Nov 11, planned workout missed');
     expect(body).toContain('Fri Nov 13, today, routine planned');
+    expect(body).toContain('>90 min<');
+    expect(body).toContain('height: 50%');
+    expect(body).toContain('height: 100%');
   });
   test('Readout and ChartHeader show a dash without a value, and write PR out', () => {
     expect(render(Readout, { props: { label: 'Calories', unit: 'kcal' } }).body).toContain('—');

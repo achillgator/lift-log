@@ -32,13 +32,17 @@ export interface StripDay {
   planned: boolean;
   /** A planned day that passed without its workout. */
   missed: boolean;
+  /** Minutes of each workout finished that day, in the order they started (0 without a length). */
+  minutes: number[];
 }
 
 /**
  * Sunday-to-Saturday strip for the current week. A past planned day is missed unless something was finished
  * that day, or its routine was made up later that week. Nothing is missed before the first finished workout.
  */
-export function weekStrip(today: string, sessions: Pick<Session, 'date' | 'status' | 'routineId'>[], routines: RoutineLike[]): StripDay[] {
+export function weekStrip(
+  today: string, sessions: (Pick<Session, 'date' | 'status' | 'routineId'> & Partial<Pick<Session, 'durationMin' | 'startedAt'>>)[], routines: RoutineLike[],
+): StripDay[] {
   const finished = sessions.filter((s) => s.status === 'done');
   const doneDates = new Set(finished.map((s) => s.date));
   const firstDone = [...doneDates].sort()[0];
@@ -55,6 +59,7 @@ export function weekStrip(today: string, sessions: Pick<Session, 'date' | 'statu
       done,
       planned: !!routine && date >= today,
       missed: !!routine && date < today && !done && !madeUp && firstDone !== undefined && date > firstDone,
+      minutes: finished.filter((s) => s.date === date).sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0)).map((s) => s.durationMin ?? 0),
     };
   });
 }

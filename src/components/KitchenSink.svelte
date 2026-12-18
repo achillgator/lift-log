@@ -6,7 +6,6 @@
   import ChartCard from '../features/progress/ChartCard.svelte';
   import LineChart, { type ChartSeries } from '../features/progress/LineChart.svelte';
   import Banner from './Banner.svelte';
-  import BarcodeStrip, { type BarcodeDay } from './BarcodeStrip.svelte';
   import Button from './Button.svelte';
   import ChartHeader from './ChartHeader.svelte';
   import EmptyState from './EmptyState.svelte';
@@ -29,6 +28,7 @@
   import TrophyGlyph from './TrophyGlyph.svelte';
   import TrophySprite from './TrophySprite.svelte';
   import TweaksPanel from './TweaksPanel.svelte';
+  import WeekChart, { type WeekDay } from './WeekChart.svelte';
   import { addDays } from './format';
   import { tierColor } from './tiers';
   import { toasts } from './toasts.svelte';
@@ -80,11 +80,12 @@
   ];
   const tierNames = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Unranked'];
 
-  // A made-up week, Sunday Nov 8 to Saturday Nov 14: one character per day.
-  // d done, p planned, m missed, . rest; "today" is the index of the current day.
-  const week = (marks: string, today: number): BarcodeDay[] =>
-    [...marks].map((m, i) => ({
-      date: addDays('2026-11-08', i), letter: 'SMTWTFS'[i], isToday: i === today, done: m === 'd', planned: m === 'p', missed: m === 'm',
+  // A made-up week, Sunday Nov 8 to Saturday Nov 14: one entry per day. A number is a finished workout of that many
+  // minutes ("45+20" is two), p planned, m missed, . rest; "today" is the index of the current day.
+  const week = (marks: string[], today: number): WeekDay[] =>
+    marks.map((m, i) => ({
+      date: addDays('2026-11-08', i), letter: 'SMTWTFS'[i], isToday: i === today,
+      minutes: /^\d/.test(m) ? m.split('+').map(Number) : [], planned: m === 'p', missed: m === 'm',
     }));
 
   // A made-up squat history with a break of over three weeks.
@@ -174,17 +175,18 @@
     {/each}
   </div>
 
-  <h3 class="section">BarcodeStrip: before today's workout, after it, with a missed day, rest day</h3>
+  <h3 class="section">WeekChart: before today's workout, after it, a missed day, two in a day, a long one</h3>
   <div class="panels">
-    <div class="panel"><BarcodeStrip days={week('.d.d.p.', 5)} summary="2 of 3 sessions · 97 min" onselect={() => {}} selectable={(date) => date <= D} /></div>
-    <div class="panel"><BarcodeStrip days={week('.d.d.d.', 5)} summary="3 of 3 sessions · 145 min" /></div>
-    <div class="panel"><BarcodeStrip days={week('.d.m.p.', 4)} summary="1 of 3 sessions · 51 min" /></div>
-    <div class="panel"><BarcodeStrip days={week('.d.d...', 4)} summary="2 of 2 sessions · 97 min" /></div>
+    <div class="panel"><WeekChart days={week(['.', '51', '.', '46', '.', 'p', '.'], 5)} onselect={() => {}} selectable={(date) => date <= D} /></div>
+    <div class="panel"><WeekChart days={week(['.', '51', '.', '46', '.', '48', '.'], 5)} /></div>
+    <div class="panel"><WeekChart days={week(['.', '51', '.', 'm', 'p', '.', '.'], 4)} /></div>
+    <div class="panel"><WeekChart days={week(['.', '45+20', '.', '0', '.', '.', '.'], 4)} /></div>
+    <div class="panel"><WeekChart days={week(['30', '.', '.', '95', '.', '.', 'p'], 4)} /></div>
   </div>
 
-  <h3 class="section">SetRuler: 3 × 5, mixed reps, holds, many sets</h3>
+  <h3 class="section">SetRuler: planned, 1 set done, mixed reps, holds, many sets</h3>
   <div class="panels">
-    {#each [[5, 5, 5], [5, 5, 12], [0, 0, 0], Array.from({ length: 12 }, () => 3)] as reps, i (i)}<div class="panel"><SetRuler {reps} /></div>{/each}
+    {#each [{ reps: [5, 5, 5] }, { reps: [5, 5, 5], done: 1 }, { reps: [5, 5, 12], done: 2 }, { reps: [0, 0, 0] }, { reps: Array.from({ length: 12 }, () => 3), done: 5 }] as r, i (i)}<div class="panel"><SetRuler {...r} /></div>{/each}
   </div>
 
   <h3 class="section">RepTicks</h3>
@@ -198,7 +200,7 @@
         { label: 'Skipped', p: { target: 5, skipped: true } },
         { label: 'Drop set, 4 strict', p: { target: 8, reps: 8, strict: 4, done: true } },
       ] as t (t.label)}
-        <div><span class="colon-label">{t.label}:</span><RepTicks {...t.p} /></div>
+        <div><span class="colon-label">{t.label}</span><RepTicks {...t.p} /></div>
       {/each}
     </div>
   </div>

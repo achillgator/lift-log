@@ -6,6 +6,7 @@
   import { api } from '../../db';
   import type { ExerciseKind, SessionRecap } from '../../db/types';
   import { go } from '../../lib/router';
+  import ChevronRight from 'lucide-svelte/icons/chevron-right';
   import { formatDate } from '../../components/format';
   import { refetch } from '../../components/query.svelte';
   import { prSummary, recapDetail, topSets } from './home';
@@ -27,7 +28,7 @@
   {@const s = recap.value.session}
   {@const detail = recapDetail(s)}
   <button type="button" class="panel" class:lit onclick={() => go(`log/${s.id}/history`)} aria-label="{heading}: {routineName}, {formatDate(s.date)}{detail ? `, ${detail}` : ''}. Open in History.">
-    <span class="head"><span class="heading">{heading}:</span><span class="footnote">{formatDate(s.date)}</span></span>
+    <span class="head"><span class="heading">{heading}<ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" /></span><span class="footnote">{formatDate(s.date)}</span></span>
     {#if s.durationMin || s.effort}
       <span class="readings">
         {#if s.durationMin}<span class="value"><span class={lit ? 'hero-number' : 'big-number'}>{s.durationMin}</span><span class="num-unit">min</span></span>{/if}
@@ -48,11 +49,11 @@
 {/if}
 
 <style>
-  .panel { display: flex; flex-direction: column; gap: 12px; width: 100%; border: 0; border-radius: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .panel { display: flex; flex-direction: column; gap: 12px; width: 100%; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
   .panel:active { opacity: 0.8; }
   .panel:focus-visible { outline-offset: -4px; }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .heading { font-size: 1.0625rem; }
+  .heading { display: inline-flex; align-items: center; gap: 4px; font-size: 1.0625rem; }
   .readings { display: flex; align-items: flex-end; gap: var(--gap-4); margin-top: var(--gap-2); }
   .value { flex: 1; white-space: nowrap; }
   .num-unit { color: var(--text); }

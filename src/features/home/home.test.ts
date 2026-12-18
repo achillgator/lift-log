@@ -29,6 +29,16 @@ test('week strip marks today, finished days and planned weekdays', () => {
   expect(strip.filter((d) => d.missed)).toEqual([]);
 });
 
+test('week strip lists the minutes of each finished workout per day, in the order they started', () => {
+  const strip = weekStrip('2026-11-05', [
+    { date: '2026-11-03', status: 'done', durationMin: 30, startedAt: 2 },
+    { date: '2026-11-03', status: 'done', durationMin: 45, startedAt: 1 },
+    { date: '2026-11-04', status: 'done' },
+    { date: '2026-11-05', status: 'draft', durationMin: 10 },
+  ], []);
+  expect(strip.map((d) => d.minutes)).toEqual([[], [], [45, 30], [0], [], [], []]);
+});
+
 describe('week strip: missed days', () => {
   const missedDays = (today: string, sessions: Session[], routines = plan) => weekStrip(today, sessions, routines).filter((d) => d.missed).map((d) => d.date);
 

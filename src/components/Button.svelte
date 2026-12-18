@@ -3,7 +3,7 @@
   import type { HTMLButtonAttributes } from 'svelte/elements';
 
   interface Props extends HTMLButtonAttributes {
-    /** start: the one accent button, only for Start or Resume. primary: the main action anywhere else. */
+    /** start: the lit key, only for Start or Resume. primary: the main action anywhere else. */
     variant?: 'start' | 'primary' | 'secondary' | 'plain' | 'danger';
     size?: 'regular' | 'small';
     block?: boolean;
@@ -32,7 +32,11 @@
   }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: default; }
-  .start { min-height: 56px; background: var(--accent); color: var(--on-accent); }
+  .start {
+    min-height: 56px; color: var(--text); font-size: 1.0625rem;
+    background: linear-gradient(var(--surface-2), color-mix(in srgb, var(--key-light) var(--falloff), var(--surface-2)));
+    box-shadow: inset 0 -2px 0 var(--text), inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent);
+  }
   .primary { background: var(--text); color: var(--bg); }
   .secondary { background: var(--surface-2); color: var(--text); }
   .plain { background: transparent; color: var(--text); }

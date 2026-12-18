@@ -5,9 +5,12 @@
 -->
 <script lang="ts">
   import { api } from '../../db';
-  import type { Exercise, Habit, HabitLog, PlanPreview, Routine, Session, Settings } from '../../db/types';
+  import { liveKeyed } from '../../db/live.svelte';
+  import type { Exercise, Habit, HabitLog, LoggedSet, PlanPreview, Routine, Session, Settings } from '../../db/types';
   import { go } from '../../lib/router';
-  import BarcodeStrip from '../../components/BarcodeStrip.svelte';
+  import SquareIconButton from '../../components/SquareIconButton.svelte';
+  import WeekChart from '../../components/WeekChart.svelte';
+  import Plus from 'lucide-svelte/icons/plus';
   import Banner from '../../components/Banner.svelte';
   import Button from '../../components/Button.svelte';
   import { formatDate, todayISO, weekdayName, parseDate } from '../../components/format';
@@ -63,6 +66,13 @@
   // The plan's first line is the screen's main reading; the others follow as rows.
   const lines = $derived(preview.value?.lines ?? []);
   const lead = $derived(lines.length ? leadReading(lines[0]) : undefined);
+  // Sets of the lead lift already done in today's workout, so its ruler shows how far it has got.
+  const draftSets = liveKeyed<string, LoggedSet[]>(
+    () => (draft && draft.date === today && draft.routineId === planned.value?.id ? draft.id : undefined),
+    (id) => api.listSets(id),
+    [],
+  );
+  const leadDone = $derived(lines.length ? draftSets.value.filter((x) => x.exerciseId === lines[0].exerciseId && x.done).length : 0);
   const draft = $derived(resumeDraft(drafts.value));
   const otherDrafts = $derived(drafts.value.filter((d) => d.id !== draft?.id));
   const doneToday = $derived(planned.value ? finished.value.find((s) => s.date === today && s.routineId === planned.value?.id) : undefined);
@@ -160,8 +170,15 @@
     <Banner title="Workout in progress" message="{routineName(d.routineId)} · {formatDate(d.date)}" actionLabel="Resume" onaction={() => go(`log/${d.id}`)} />
   {/each}
 
-  <p class="footnote date">{formatDate(today)}{doneToday ? ' · Logged today' : ''}</p>
-  <h1 class="title-large">{planned.value ? planned.value.name : planned.loaded ? 'Rest day' : ''}</h1>
+  <header class="head">
+    <div>
+      <p class="footnote date">{formatDate(today)}{doneToday ? ' · Logged today' : ''}</p>
+      <h1 class="title-large">{planned.value ? planned.value.name : planned.loaded ? 'Rest day' : ''}</h1>
+    </div>
+    {#if planned.loaded}
+      <SquareIconButton icon={Plus} label={planned.value ? 'Log something else' : 'Log anyway'} onclick={() => (picking = true)} />
+    {/if}
+  </header>
 
   {#each tierUps.value as t (t.exerciseId)}
     <button type="button" class="tier-note" onclick={() => go('progress')}>{t.name} reached {t.tierName}</button>
@@ -186,7 +203,7 @@
         {#key t.id}<RecapCard lit sessionId={t.id} heading="Today" routineName={routineName(t.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
       {:else if lines.length}
         <section class="panels-in" aria-label="Today's plan">
-          {#if lead}<PlanLead line={lines[0]} {lead} name={exerciseName(lines[0].exerciseId)} {extras} />{/if}
+          {#if lead}<PlanLead line={lines[0]} {lead} name={exerciseName(lines[0].exerciseId)} {extras} done={leadDone} />{/if}
           {#if lines.length > (lead ? 1 : 0)}
             <div class="panel rest" class:lit={!lead}>
               <PlanLines lines={lead ? lines.slice(1) : lines} name={exerciseName} {extras} limit={PLAN_PREVIEW_LINES - (lead ? 1 : 0)} />
@@ -196,9 +213,6 @@
       {:else if preview.loaded && !preview.error}
         <p class="footnote empty">No exercises in {planned.value.name} yet. Add some in Settings → Routines.</p>
       {/if}
-    </div>
-    <button type="button" class="quiet" onclick={() => (picking = true)}>Log something else</button>
-    <div class="panels">
       {@render weekPanel()}
       {#if recap && !doneToday}
         {#key recap.id}<RecapCard sessionId={recap.id} heading="Last {planned.value.name}" routineName={routineName(recap.routineId)} stamp={finished.value} name={exerciseName} kindOf={exerciseKind} />{/key}
@@ -213,7 +227,6 @@
       {/if}
       {@render weekPanel()}
     </div>
-    <button type="button" class="quiet" onclick={() => (picking = true)}>Log anyway</button>
   {/if}
 
   {#if habits.value.length}
@@ -228,8 +241,8 @@
 
 {#snippet weekPanel()}
   <section class="panel week" aria-label="This week: {weekSummaryText(week)}">
-    <p class="heading">This week:</p>
-    <BarcodeStrip days={strip} onselect={tapDay} selectable={(date) => !!stripTarget(date, today, finished.value, routines.value)} />
+    <p class="heading">This week</p>
+    <WeekChart days={strip} onselect={tapDay} selectable={(date) => !!stripTarget(date, today, finished.value, routines.value)} />
     <div class="split">
       <Readout label="Sessions" value={week.planned ? `${week.done} / ${week.planned}` : String(week.done)} />
       <Readout label="Time" value={String(week.minutes)} unit="min" />
@@ -241,7 +254,7 @@
   {#if next}
     {@const n = next}
     <button type="button" class="panel next" onclick={() => (previewing = { date: n.date, routineId: n.routine.id })}>
-      <span><span class="muted">Next:</span> {n.routine.name} · {shortDay(n.date)}</span><ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
+      <span><span class="muted">Next</span>&ensp;{n.routine.name} · {shortDay(n.date)}</span><ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
     </button>
   {:else if routines.loaded}
     <button type="button" class="panel next" onclick={() => go('settings/routines')}>
@@ -278,9 +291,10 @@
 
 <style>
   /* Room for the pinned Start above the tab bar. */
-  .home.pinned-space { padding-bottom: calc(96px + 72px + env(safe-area-inset-bottom)); }
+  .home.pinned-space { padding-bottom: calc(96px + 80px + env(safe-area-inset-bottom)); }
   .date { margin: 0; }
   .title-large { min-height: 1.15em; margin-bottom: var(--gap-4); }
+  .panels { margin-bottom: var(--gap-4); }
   .tier-note {
     display: block; min-height: 44px; margin-bottom: var(--gap-3); padding: 0; border: 0; background: none; color: var(--text);
     font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--tick); text-underline-offset: 4px; cursor: pointer;
@@ -288,13 +302,10 @@
   .panels-in { display: contents; }
   .rest { padding-block: var(--gap-2); }
   .empty { margin: 0; padding: var(--gap-3) var(--space); }
-  .quiet {
-    display: block; min-height: 44px; margin: var(--gap-2) 0; padding: 0; border: 0; background: none;
-    color: var(--text-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
-  }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap-3); }
   .next {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding-block: var(--gap-3);
-    border: 0; border-radius: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
   }
   .next:active { opacity: 0.8; }
   .next:focus-visible { outline-offset: -4px; }
