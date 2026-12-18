@@ -22,9 +22,9 @@ export default defineConfig({
         display: 'standalone',
         start_url: BASE,
         scope: BASE,
-        // Placeholder colors from src/styles/tokens.css (light --bg) until DESIGN.md exists.
-        theme_color: '#f4f4f2',
-        background_color: '#f4f4f2',
+        // The light --bg from src/styles/tokens.css, until DESIGN.md sets the launch colors.
+        theme_color: '#f4f1ec',
+        background_color: '#f4f1ec',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -34,7 +34,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the whole app shell so it runs fully offline. User data lives only in IndexedDB.
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
         cleanupOutdatedCaches: true,
         navigateFallback: `${BASE}index.html`,
       },

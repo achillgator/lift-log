@@ -1,8 +1,16 @@
 /* App-wide base styles. Colors, radius, spacing and sizes come only from tokens.css (and the Tweaks panel). */
+@font-face {
+  font-family: Outfit;
+  src: url('./fonts/outfit-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); overscroll-behavior: none; }
+html, body { margin: 0; color: var(--text); overscroll-behavior: none; }
+html { background: radial-gradient(circle, var(--dot) 0.7px, transparent 1px) 0 0 / 4px 4px, var(--bg); }
 body {
-  font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font: 17px/1.35 var(--font-text);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -10,8 +18,8 @@ body {
 input, select, textarea { font-size: max(16px, 1rem); font-family: inherit; }
 button, [role='button'], a { -webkit-touch-callout: none; }
 button, nav, header { user-select: none; -webkit-user-select: none; }
-.num { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* iPhone Home Screen app: on a page shorter than the screen, iOS lays fixed bars out against a screen that is
    missing the status bar's height, so the tab bar sits too high with a strip of background under it. 100vh is
@@ -22,20 +30,41 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 
 /* Height of the pinned Start / Resume bar on Home, so toasts sit above it, never on it. */
 :root { --pinned-bar: 0px; }
-:root:has(.pinned-space) { --pinned-bar: 64px; }
+:root:has(.pinned-space) { --pinned-bar: 80px; }
 
 /* Type scale (rem so text scales with the person's settings). */
-.title-large { margin: 0 0 4px; font-size: 2.125rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
-.title { margin: 0 0 8px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; }
-.headline { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.title-large { margin: 0 0 4px; font-size: 2.125rem; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
+.title { margin: 0 0 8px; font-size: 1.375rem; font-weight: 500; letter-spacing: -0.01em; }
+.headline { margin: 0; font-size: 1.0625rem; font-weight: 500; }
 .footnote { margin: 0; font-size: 0.8125rem; color: var(--text-2); }
-.big-number { font-size: var(--big-number); font-weight: 700; line-height: 1.1; font-family: var(--font-num, inherit); font-variant-numeric: tabular-nums; }
+.caption { margin: 0; font-size: 0.75rem; color: var(--text-2); }
+/* Labels over a reading ("Volume", "Next"), in sentence case without a colon. */
+.colon-label { margin: 0; font-size: 0.9375rem; font-weight: 400; color: var(--text-2); }
+/* Numbers: hierarchy comes from size. Light is only for the hero, so the big number never goes under Regular. */
+.big-number, .hero-number { font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.02em; }
+.big-number { font-size: var(--big-number); font-weight: max(400, var(--hero-weight)); }
+.hero-number { font-size: var(--hero-number); font-weight: var(--hero-weight); }
+.num-unit { margin-left: 6px; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
 
 /* One screen under the tab bar. */
-.screen { padding: calc(env(safe-area-inset-top) + 12px) var(--space) calc(96px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+.screen { padding: calc(env(safe-area-inset-top) + 12px) var(--space) calc(var(--tab-height) + 40px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
 .screen-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Panels: rounded cards stacked with a dark seam, each lit by the falloff. The one lit panel fades from the ground to the
+   light and holds the screen's main reading; the others start half lit and fade back down. Flat while --falloff is 0%.
+   Good news (PRs, a weight going up) is the one color on a panel. */
+.panels { display: flex; flex-direction: column; gap: 3px; }
+.panel {
+  --text: var(--panel-text); --text-2: var(--panel-text-2); --text-3: var(--panel-text-2); --tick: var(--panel-tick); --pr: var(--good);
+  border-radius: var(--panel-radius); color: var(--text);
+  --separator: color-mix(in srgb, var(--text) 24%, transparent);
+  --half-lit: color-mix(in srgb, var(--falloff-end) 70%, var(--bg)); --low-lit: color-mix(in srgb, var(--falloff-end) 36%, var(--bg));
+  padding: var(--gap-4) var(--space);
+  background: linear-gradient(color-mix(in srgb, var(--half-lit) var(--falloff), var(--surface)), color-mix(in srgb, var(--low-lit) var(--falloff), var(--surface)));
+}
+.panel.lit { background: linear-gradient(color-mix(in srgb, var(--bg) var(--falloff), var(--surface)), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--surface))); }
 
 /* Dev-only marker for slots other sessions fill in. */
 .slot { padding: 12px var(--space); margin-bottom: 24px; border: 1px dashed var(--separator); border-radius: var(--radius); color: var(--text-2); font-size: 0.8125rem; }
@@ -44,7 +73,7 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
 
 textarea, select {
   width: 100%;
-  border: 1px solid var(--separator);
+  border: 1px solid var(--tick);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);

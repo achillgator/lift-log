@@ -1,5 +1,5 @@
 <!--
-  Hand-rolled SVG bar chart for weekly values (one bar per week, zero weeks shown as a stub).
+  Hand-rolled SVG chart for weekly values: one hairline bar per week, zero weeks shown as a stub, the highest labelled.
   Tap-and-drag (or arrow keys) to scrub; the readout shows the week and value.
 -->
 <script lang="ts">
@@ -21,14 +21,15 @@
 
   let width = $state(0);
   let active: number | undefined = $state();
-  const pad = { top: 20, right: 8, bottom: 22, left: 8 };
+  const pad = { top: 24, right: 2, bottom: 26, left: 2 };
 
   const max = $derived(Math.max(1, ...bars.map((b) => b.value)));
   const plotW = $derived(Math.max(1, width - pad.left - pad.right));
   const plotH = $derived(height - pad.top - pad.bottom);
   const slot = $derived(plotW / Math.max(1, bars.length));
-  const barW = $derived(Math.max(2, Math.min(28, slot * 0.7)));
+  const barW = $derived(Math.max(2, Math.min(4, slot * 0.4)));
   const xs = $derived(bars.map((_, i) => pad.left + slot * (i + 0.5)));
+  const peak = $derived(bars.reduce((best, b, i) => (b.value > (bars[best]?.value ?? 0) ? i : best), 0));
   const readout = $derived(active !== undefined ? describe(active) : summary);
 
   let svg: SVGSVGElement | undefined = $state();
@@ -85,7 +86,9 @@
         <text class="tick" x={pad.left} y={height - 6}>{formatShortDate(bars[0].date, today)}</text>
         <text class="tick" x={width - pad.right} y={height - 6} text-anchor="end">{formatShortDate(bars[bars.length - 1].date, today)}</text>
       {/if}
-      <text class="tick" x={width - pad.right} y={pad.top - 8} text-anchor="end">{yFormat(max)}</text>
+      {#if bars[peak]?.value}
+        <text class="peak" x={xs[peak]} y={pad.top - 8} text-anchor={xs[peak] < 24 ? 'start' : xs[peak] > width - 24 ? 'end' : 'middle'}>{yFormat(bars[peak].value)}</text>
+      {/if}
       {#key animateKey + width}
         {#each bars as bar, i}
           {@const h = Math.max(bar.value > 0 ? 2 : 1, (bar.value / max) * plotH)}
@@ -93,11 +96,11 @@
             class="bar"
             class:zero={bar.value === 0}
             class:on={active === i}
+            class:off={active !== undefined && active !== i}
             x={xs[i] - barW / 2}
             y={height - pad.bottom - h}
             width={barW}
             height={h}
-            rx={Math.min(3, barW / 2)}
             style:animation-delay="{Math.min(i * 18, 400)}ms"
           />
         {/each}
@@ -111,12 +114,13 @@
   .readout .lead { color: var(--text); font-weight: 600; }
   svg { display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: visible; }
   svg:focus { outline: none; }
-  svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-  .axis { stroke: var(--separator); stroke-width: 1; }
-  .tick { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .bar { fill: var(--accent); opacity: 0.85; transform-box: fill-box; transform-origin: bottom; animation: grow 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .bar.zero { fill: var(--separator); }
-  .bar.on { opacity: 1; fill: var(--text); }
+  svg:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+  .axis { stroke: var(--tick); stroke-width: 1; shape-rendering: crispEdges; }
+  .tick, .peak { font-family: var(--font-num); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .tick { fill: var(--text-3); }
+  .peak { fill: var(--text); font-weight: 600; }
+  .bar { fill: var(--text); transform-box: fill-box; transform-origin: bottom; animation: grow calc(var(--motion) * 2) cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .bar.zero, .bar.off { fill: var(--tick); }
   @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes fade { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {

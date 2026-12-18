@@ -21,6 +21,8 @@
   let dragging = $state(false);
   let startY = 0;
   let startT = 0;
+  // Both variants rise from below the screen edge; the full sheet travels further, so it takes a little longer.
+  const travel = $derived({ y: '100%', pace: variant === 'full' ? 1.2 : 1 });
   const titleId = `sheet-${Math.random().toString(36).slice(2, 9)}`;
 
   $effect(() => {
@@ -51,14 +53,17 @@
     if (!dragging) return;
     dragging = false;
     const velocity = dragY / Math.max(1, performance.now() - startT);
-    if (dragY > 120 || velocity > 0.6) onclose();
-    dragY = 0;
+    if (dragY > 120 || velocity > 0.6) {
+      // Close from where the finger let go; settle back only if the parent keeps the sheet open.
+      onclose();
+      setTimeout(() => (dragY = 0), 500);
+    } else dragY = 0;
   }
 </script>
 
 <!-- One layer per sheet, so a sheet opened from another stacks (and dims) above it. -->
 <div class="layer">
-<div class="backdrop" transition:dim onclick={onclose} aria-hidden="true"></div>
+<div class="backdrop" in:dim out:dim={{ close: true }} onclick={onclose} aria-hidden="true"></div>
 <div
   bind:this={panel}
   class="sheet {variant}"
@@ -69,7 +74,8 @@
   tabindex="-1"
   style:transform={dragY ? `translateY(${dragY}px)` : undefined}
   onkeydown={keydown}
-  transition:rise
+  in:rise={travel}
+  out:rise={{ ...travel, close: true }}
 >
   <!-- Dragging is a pointer shortcut; Close and Escape do the same for keyboard and screen readers. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -90,7 +96,7 @@
 
 <style>
   .layer { position: fixed; inset: 0; z-index: 40; }
-  .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.4); }
+  .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.68); }
   .sheet {
     position: fixed;
     left: 0;
@@ -101,13 +107,13 @@
     background: var(--bg);
     color: var(--text);
     outline: none;
-    transition: transform calc(var(--motion, 250ms) * 0.8) ease-out;
+    transition: transform calc(var(--motion) * 0.8) ease-out;
   }
   .sheet.dragging { transition: none; }
-  .bottom { max-height: 88dvh; border-radius: var(--radius) var(--radius) 0 0; }
+  .bottom { max-height: 88dvh; border-top: 1px solid var(--tick); border-radius: var(--radius) var(--radius) 0 0; }
   .full { top: 0; padding-top: env(safe-area-inset-top); }
   header { flex: none; touch-action: none; user-select: none; }
-  .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--separator); margin: 6px auto 0; }
+  .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--tick); margin: 6px auto 0; }
   .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: 0 8px; }
   .side { display: flex; align-items: center; }
   .end { justify-content: flex-end; }
@@ -115,5 +121,5 @@
   .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space) var(--space); }
   footer { flex: none; padding: 8px var(--space) calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--separator); background: var(--bg); }
   .bottom .body { padding-bottom: calc(var(--space) + env(safe-area-inset-bottom)); }
-  .text-btn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+  .text-btn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
 </style>

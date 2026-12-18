@@ -1,12 +1,12 @@
 <script lang="ts">
   import Toast from './Toast.svelte';
-  import { dim } from './motion';
+  import { rise } from './motion';
   import { toasts } from './toasts.svelte';
 </script>
 
 <div class="host" aria-live="polite">
   {#each toasts.items as item (item.id)}
-    <div transition:dim>
+    <div in:rise out:rise={{ close: true }}>
       <Toast
         message={item.message}
         tone={item.tone}
@@ -22,7 +22,7 @@
     position: fixed;
     left: var(--space);
     right: var(--space);
-    bottom: calc(64px + var(--pinned-bar, 0px) + env(safe-area-inset-bottom));
+    bottom: calc(var(--tab-height) + 8px + var(--pinned-bar, 0px) + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     flex-direction: column;

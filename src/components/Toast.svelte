@@ -13,16 +13,17 @@
   .toast {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 4px 4px var(--space);
+    gap: var(--gap-1);
+    padding: var(--gap-1) var(--gap-1) var(--gap-1) var(--space);
+    border: 1px solid var(--tick);
     border-radius: var(--radius);
-    background: var(--text);
-    color: var(--bg);
+    background: var(--surface-2);
+    color: var(--text);
     font-size: 0.9375rem;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
   }
-  .error { background: var(--danger); color: #fff; }
-  .msg { flex: 1; padding: 8px 0; }
+  .error { border-color: var(--danger); }
+  .error .msg { color: var(--danger); }
+  .msg { flex: 1; padding: var(--gap-2) 0; }
   .act { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-  .close { font-weight: 400; opacity: 0.8; }
+  .close { font-weight: 400; color: var(--text-2); }
 </style>

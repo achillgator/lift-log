@@ -1,6 +1,8 @@
 <script lang="ts">
   import Minus from 'lucide-svelte/icons/minus';
   import Plus from 'lucide-svelte/icons/plus';
+  import { fly } from 'svelte/transition';
+  import { motionMs, reducedMotion } from './motion';
   import { holdDelay, stepValue } from './stepper';
 
   interface Props {
@@ -31,11 +33,19 @@
     disabled = false,
   }: Props = $props();
 
+  // The digits people see roll in the direction of the step. The real input sits on top, transparent until focused.
+  let focused = $state(false);
+  let dir = $state<1 | -1>(1);
+  const shown = $derived(value ?? placeholder);
+  const digits = $derived([...(shown === undefined ? '–' : format(shown))]);
+  const roll = $derived({ y: dir * 14, duration: reducedMotion() ? 0 : motionMs() * 0.6 });
+
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  function bump(dir: 1 | -1) {
-    const next = stepValue(value ?? placeholder ?? 0, dir * step, min, max);
+  function bump(by: 1 | -1) {
+    const next = stepValue(value ?? placeholder ?? 0, by * step, min, max);
     if (next === value) return;
+    dir = by;
     value = next;
     onchange?.(next);
   }
@@ -94,11 +104,15 @@
     onpointercancel={stop}
     onclick={(e) => key(-1, e)}
     oncontextmenu={(e) => e.preventDefault()}
-  ><Minus size={20} aria-hidden="true" /></button>
+  ><Minus size={20} strokeWidth={1.5} aria-hidden="true" /></button>
   <label class="field">
     <span class="visually-hidden">{label}</span>
+    <span class="digits num" class:ghost={value === undefined} class:hidden={focused} aria-hidden="true">
+      {#each digits as d, i (digits.length - i)}<span class="digit">{#key d}<span in:fly={roll}>{d}</span>{/key}</span>{/each}
+    </span>
     <input
       class="num"
+      class:focused
       type="text"
       inputmode="decimal"
       autocomplete="off"
@@ -106,7 +120,11 @@
       placeholder={placeholder === undefined ? '–' : format(placeholder)}
       {disabled}
       onchange={commit}
-      onfocus={(e) => (e.currentTarget as HTMLInputElement).select()}
+      onfocus={(e) => {
+        focused = true;
+        (e.currentTarget as HTMLInputElement).select();
+      }}
+      onblur={() => (focused = false)}
     />
     {#if unit}<span class="unit" aria-hidden="true">{unit}</span>{/if}
   </label>
@@ -121,7 +139,7 @@
     onpointercancel={stop}
     onclick={(e) => key(1, e)}
     oncontextmenu={(e) => e.preventDefault()}
-  ><Plus size={20} aria-hidden="true" /></button>
+  ><Plus size={20} strokeWidth={1.5} aria-hidden="true" /></button>
 </div>
 
 <style>
@@ -139,7 +157,7 @@
     place-items: center;
     border: 0;
     background: transparent;
-    color: var(--accent);
+    color: var(--text);
     border-radius: var(--radius);
     touch-action: manipulation;
     -webkit-touch-callout: none;
@@ -148,19 +166,29 @@
   }
   .step:active:not(:disabled) { transform: scale(0.92); }
   .step:disabled { color: var(--text-2); opacity: 0.5; }
-  .field { display: inline-flex; align-items: baseline; gap: 2px; }
+  .field { position: relative; display: inline-flex; align-items: baseline; gap: 2px; }
+  .digits {
+    position: absolute; left: 0; top: 0; width: max(4.5ch, 44px); height: 44px; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; pointer-events: none; font-size: 1.0625rem; font-weight: 600;
+  }
+  .digit { display: grid; }
+  .digit > span { grid-area: 1 / 1; white-space: pre; }
+  .ghost { color: var(--text-3); font-weight: 400; }
+  .hidden { visibility: hidden; }
   input {
-    width: 4.5ch;
+    width: max(4.5ch, 44px);
     min-height: 44px;
     border: 0;
     background: transparent;
-    color: var(--text);
+    color: transparent;
     text-align: center;
     font-size: 1.0625rem;
     font-weight: 600;
-    font-family: var(--font-num, inherit);
+    font-family: var(--font-num);
     padding: 0;
   }
-  input::placeholder { color: var(--text-2); font-weight: 400; }
+  input.focused { color: var(--text); }
+  input::placeholder { color: transparent; font-weight: 400; }
+  input.focused::placeholder { color: var(--text-3); opacity: 1; }
   .unit { color: var(--text-2); font-size: 0.8125rem; }
 </style>

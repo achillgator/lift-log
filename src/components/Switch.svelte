@@ -32,22 +32,21 @@
     top: 6px;
     height: 31px;
     border-radius: 16px;
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--separator);
-    transition: background calc(var(--motion, 250ms) * 0.8);
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--tick);
+    transition: background calc(var(--motion) * 0.8), box-shadow calc(var(--motion) * 0.8);
   }
-  .switch[aria-checked='true']::before { background: var(--accent); box-shadow: none; }
+  .switch[aria-checked='true']::before { background: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
   .knob {
     position: absolute;
-    top: 8px;
-    left: 2px;
-    width: 27px;
-    height: 27px;
+    top: 10px;
+    left: 4px;
+    width: 23px;
+    height: 23px;
     border-radius: 50%;
-    background: var(--surface);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-    transition: transform calc(var(--motion, 250ms) * 0.8) ease-out;
+    background: var(--tick);
+    transition: transform calc(var(--motion) * 0.8) cubic-bezier(0.22, 1, 0.36, 1), background calc(var(--motion) * 0.8);
   }
-  .switch[aria-checked='true'] .knob { transform: translateX(20px); }
-  .switch:disabled { opacity: 0.45; }
+  .switch[aria-checked='true'] .knob { transform: translateX(20px); background: var(--bg); }
+  .switch:disabled { opacity: 0.45; cursor: default; }
 </style>

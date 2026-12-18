@@ -23,7 +23,7 @@ no rest timer and no wake lock.
   ramp-up sets.
 - Default settings.
 No real person's plan, numbers or dates anywhere in the code. On a day with no
-routine, Home shows "Rest day" plus a quiet Log anyway (see HOME).
+routine, Home shows "Rest day" plus a Log anyway key (see HOME).
 
 ### HOME (v2): a plan you read before training, not a dashboard.
 Training day (a routine is planned today), top to bottom:
@@ -36,16 +36,21 @@ Training day (a routine is planned today), top to bottom:
 3. Today's plan, read-only: each exercise with today's sets × reps @ weight exactly as
    Start would pre-fill them (auto-increase and derived lifts included), without
    creating a draft. Once the routine is finished today, the recap of that workout takes
-   the plan's place (a preview would show next time's raised targets). First 4 lines,
-   then "+N more". Under each lift, three extras, each behind its own Settings switch
+   the plan's place (a preview would show next time's raised targets). The first line is
+   the screen's main reading: its weight (else reps, hold or distance) large with the
+   unit, sets and reps beside it, and the sets as a ruler with a tick per rep; a checklist
+   in first place stays a plain line. First 4 lines in all, then "+N more". Under each lift, three extras, each behind its own Settings switch
    (all on by default): change vs last time ("+5 lb", or "+1 rep" at the same weight;
    only when it went up); last result in this routine ("last: 210 × 5,5,4"); a stall
    flag with the deload suggestion ("Stalled 2 weeks · try 180 lb"). Runs show distance,
    or interval count with target time. Tapping a line opens its chart in Progress. A
-   quiet "Log something else" follows.
-4. The week: the Sunday–Saturday strip plus "N of M sessions · X min" (M = planned
-   weekdays; minutes from durationMin). Each day is marked done (dot), planned (ring,
-   today or later) or missed (dash: a past planned day with no workout, unless its
+   square + key beside the title is "Log something else" ("Log anyway" on a rest day).
+   During a workout of today's routine, the first line's ruler fills set by set.
+4. The week: a Sunday–Saturday chart plus readings for sessions ("N / M", M = planned
+   weekdays) and minutes (from durationMin). Each finished workout is a vertical line
+   whose height is its length, against a scale of at least 60 min marked at the top;
+   rest days stay empty; planned days (today or later) are a dashed slot; missed is a
+   small hollow square (a past planned day with no workout, unless its
    routine was made up later that week; nothing before the first finished workout).
    Tapping a past day (or today) with a finished workout opens it in History; a future
    planned day shows its plan.
@@ -60,7 +65,7 @@ Start (Start <routine>) is pinned above the tab bar; title, plan and Start fit o
 first screen and the rest scrolls. Once today's routine is finished, the pinned button
 becomes "View today's workout".
 Rest day: title "Rest day", the next-session line, a recap of the most recent finished
-workout, the week, then a quiet "Log anyway".
+workout, then the week.
 During a session: launching the app on Home while a draft exists opens the Log
 directly (the newest draft). The Log's top-left "‹ Home" goes back; Home then shows a
 pinned "Resume <routine>" in place of Start (older drafts still get a banner).
@@ -286,16 +291,18 @@ iOS/Safari can evict site storage, and users can clear website data, so protect 
 The look comes from DESIGN.md (written from the Claude Design handoff). It is the source of truth for colors, type, spacing, radii and components. The look rules below hold until DESIGN.md lands; after that they apply only where DESIGN.md is silent. The functional requirements in them (tabular numerals, AA contrast, 44 pt targets, 16 px inputs, reduced motion, safe areas, dark mode, no CDN) always hold. Design skills (apple-design, Impeccable) are advisors: when one conflicts with DESIGN.md, DESIGN.md wins.
 
 **Typography**
-- System font stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif` (SF Pro on iOS; no font download). Fonts are a deliberate choice set in DESIGN.md; ignore tooling that flags system fonts as generic. Numerals per DESIGN.md: SF Pro Rounded via `ui-rounded`, SF Pro, or one self-hosted face precached with the app (never a CDN).
+- One face for text and numerals until DESIGN.md decides: Outfit, self-hosted and precached with the app (never a CDN), with the system stack behind it. Text and numeral face each have a Tweak (SF Pro; SF Pro Rounded via `ui-rounded` for numerals). Fonts are a deliberate choice set in DESIGN.md; ignore tooling that flags them.
 - A type scale (e.g., Large Title 34, Title 22–28, Headline 17 semibold, Body 17, Callout 16, Footnote 13, Caption 12, plus a Big Number size), in rem units.
-- `font-variant-numeric: tabular-nums` on all numbers (weights, reps, totals) so digits don't jitter. Key numbers are big and bold; they're the hero of this app and must be readable at arm's length in dim light.
+- `font-variant-numeric: tabular-nums` on all numbers (weights, reps, totals) so digits don't jitter. Key numbers are big (size, not weight, makes the hierarchy); they're the hero of this app and must be readable at arm's length in dim light.
 - Tight letter-spacing on large titles (about -0.02em). Limit to 2–3 font weights.
 
 **Color and surfaces**
 - Design tokens as CSS custom properties (`src/styles/tokens.css`): background, secondary background, surface, text, secondary text, separator, one accent, PR color, destructive red, and the five trophy tier colors. One accent; neutrals do the rest. Tier colors appear only on trophies.
 - Full dark mode via `prefers-color-scheme` (default to system), near-black background in dark mode, layered surfaces. All text passes WCAG AA (4.5:1).
-- Grouped, inset lists (iOS Settings style), with one group per exercise and never a card per set or cards inside cards. Consistent radii, hairline separators, no heavy borders. No glow or emoji anywhere. No gradients until DESIGN.md lands; the only possible exception is one full-screen background falloff behind all content (never on a component), and only if the design wide net picks it.
-- Translucent material only on the tab bar, until DESIGN.md lands and the design wide net decides whether the tab bar keeps it: `backdrop-filter: blur(20px) saturate(180%)` with a semi-transparent background (include the `-webkit-` prefix).
+- Grouped, inset lists (iOS Settings style), with one group per exercise and never a card per set or cards inside cards. Consistent radii, hairline separators, no heavy borders. No glow or emoji anywhere.
+- Panels carry the look where you read (Home so far; the other screens follow): rounded cards (`--panel-radius`) stacked with a 3 px dark seam on a near-black ground with a faint dot grid, each lit by one warm falloff (`.panels`, `.panel` in global.css). One `lit` panel per screen fades from the ground to the light and holds the main reading; the others start half lit and fade down. Text and ticks are stronger on panels, so text keeps 4.5:1 down to the light end. Labels are sentence case without colons. The falloff is the only gradient besides lit keys: never on text or banners. A Tweak turns it off.
+- Almost colorless: the one color on Home is a muted green (`--good`) for good news, a PR or a weight going up (on panels it replaces the PR color). The orange accent is only the main chart line; screens not restyled yet (all but Home) still use it for links and marks. Start (or Resume) is `Button`'s `start` variant, a lit key; main actions elsewhere use `primary` (off-white).
+- Keys, not flat buttons: square tiles with a faint lower edge; the active or main one is lit from below with a bright 2 px lower edge (`SquareIconButton`, Start, the tabs). The tab bar is a solid tray of four such keys. No translucent material.
 
 **Layout**
 - 4/8pt spacing grid; consistent horizontal margins (16–20px).
@@ -306,6 +313,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Spring physics, not linear timing: `svelte/motion` (`spring`, `tweened`), `svelte/transition` (`fly`, `fade`, `scale`, `slide`), `animate:flip` for reordering. View Transitions API where supported (progressive enhancement).
 - Most transitions 200–300ms. A set tap shows its check in under 100ms; animation confirms, never delays. Gestures track the finger 1:1.
 - Press states: scale to about 0.96–0.98 on `:active`.
+- Sheets and toasts rise from the bottom and close in about two-thirds of their open time.
 - Charts draw in; a PR or trophy tier-up gets one short, restrained moment that plays once (DESIGN.md picks it; until then, a pulse or shimmer), never confetti or a loop.
 - Honor `prefers-reduced-motion` by swapping to simple fades.
 
@@ -313,7 +321,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Skip haptics: iOS Safari does not support `navigator.vibrate`, and the known workarounds are unreliable. Use strong visual feedback instead (press states, animated checks).
 
 **Tuning (dev-only Tweaks panel)**
-- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the list is numeral font, big-number size, accent, background warmth, radius, set-row height, chart line weight and motion speed.
+- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the open calls come first (numeral face and text face; hero weight; the panel gradient and its light color; line-art or pixel trophies), then big and hero number size, accent, background warmth, the surface steps, hairline color, side margin, radius, set-row height, chart line weight, motion speed and the remaining colors.
 - Changes apply app-wide through CSS variables and are stored in localStorage only, never Dexie. The panel has Reset and "Copy values" (only the changed tokens, as CSS).
 - Copied values get locked into `tokens.css` and DESIGN.md in the next session, then the panel is reset. The panel never ships as a user feature; it stays behind Settings → Components.
 
@@ -323,12 +331,12 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Smart defaults: sets pre-filled from the plan, steppers with press-and-hold acceleration.
 - Typo guard: a weight over 1.5× the target or over 500 lb shows an inline "Did you mean…?".
 - Launch: matching background color so there's no white flash; a simple, bold app icon glyph (no text).
-- Charts: every lift offers both views, e1RM and the top set actually lifted (weight × reps); smooth monotone interpolation between real values only, gaps across breaks longer than 3 weeks, tap-and-drag scrub with date + value. Until DESIGN.md lands: minimal (faint axis, no gridlines), accent color for the main series.
+- Charts: every lift offers both views, e1RM and the top set actually lifted (weight × reps); smooth monotone interpolation between real values only, gaps across breaks longer than 3 weeks, tap-and-drag scrub with date + value. Until DESIGN.md lands: tick-scale axes, no gridlines and no legend (lines carry their names), the accent for the main line, PRs as labelled hairline markers with the PR color in the readout, weekly volume as hairline bars.
 - Accessibility: semantic HTML, labels on icon buttons, visible focus states, sufficient contrast, scalable text.
 - Consistency over novelty: same radii, spacing, icon stroke width and animation curves everywhere. The same SetRow is used in logging, editing and history.
 
 ### Code organization
-- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListRow, Toast, Banner, EmptyState, SegmentedControl, TabBar, Trophy, ChartCard), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
+- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListGroup, ListRow, Switch, TextField, Toast, Banner, EmptyState, SegmentedControl, TabBar, SquareIconButton; the data graphics TickRuler, SetRuler, WeekChart, RepTicks, Readout, ChartHeader, SessionCard and TrophyArt, which shows TrophyGlyph or TrophySprite; ChartCard, LineChart and BarChart live in `src/features/progress/`), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
 - TypeScript throughout. Components never talk to Dexie directly; they go through `src/db`.
 - Progression rules, e1RM, trophy tiers, stall rule, derived lifts, the paste-log parser and migrations are pure functions with Vitest tests.
 - Build the design-system primitives first (shown on a `#/kitchen-sink` page linked from Settings, with the Tweaks panel at the top), then the features on top, so the whole app inherits the same look.
@@ -442,7 +450,7 @@ Example (made up): `2023-04-03 squat 3x5@95; bench 5@65, 5@65, 4@65; hang 30,25,
 - `storageStatus()` returns `persisted`, `usageBytes` and `quotaBytes` when the browser reports them, and `photoBytes` once photos exist.
 
 ### App shell and updates
-- `vite-plugin-pwa` precaches the whole build (`js, css, html, png, svg, ico` plus the manifest) and serves `index.html` for every navigation, so the app runs fully offline. Start URL and scope are `/lift-log/`.
+- `vite-plugin-pwa` precaches the whole build (`js, css, html, png, svg, ico, woff2` plus the manifest) and serves `index.html` for every navigation, so the app runs fully offline. Start URL and scope are `/lift-log/`.
 - The new version installs in the background (`autoUpdate`) but the page never reloads by itself. `src/pwa/` shows an "Updated – tap to reload" toast; otherwise the new version applies on next launch. The app checks for an update whenever it comes back to the front.
 - The toast is mounted by its own entry, `src/pwa/main.ts`, loaded from `index.html`, so `App.svelte` doesn't change.
 - Placeholder icons (a plain barbell glyph in the placeholder accent) come from `node src/pwa/make-icons.mjs`. Replace them when DESIGN.md lands.

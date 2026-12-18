@@ -8,15 +8,18 @@
   export interface ChartSeries {
     key: string;
     points: ChartPoint[];
-    /** main: accent, 3 px. secondary: secondary text color, 1.5 px with dots. faint: 1 px + small dots at 25% opacity. */
+    /** Written on the chart where the line starts, in place of a legend. */
+    name?: string;
+    /** main: the accent at --chart-line. secondary: a hairline in the secondary text color. faint: 1 px + small dots at 25% opacity. */
     tone: 'main' | 'secondary' | 'faint';
-    /** Dates to mark in the PR color (main series only). */
+    /** PR dates (main series only): a short hairline up from the line, labelled where there is room. */
     markers?: string[];
   }
 </script>
 
 <script lang="ts">
   import { dayNumber, monotonePath, nearestIndex, splitGaps } from '../../lib/stats';
+  import { niceTicks, spaced } from '../../components/scale';
   import { formatDate, formatShortDate } from './format';
 
   interface Props {
@@ -41,7 +44,8 @@
   let width = $state(0);
   let scrubDate: string | undefined = $state();
 
-  const pad = { top: 20, right: 8, bottom: 22, left: 8 };
+  // The y scale is a ruler down the right edge.
+  const pad = { top: 30, right: 52, bottom: 26, left: 2 };
 
   const allPoints = $derived(series.flatMap((s) => s.points));
   const x0 = $derived(dayNumber(from));
@@ -57,7 +61,8 @@
       hi += d;
     }
     const p = (hi - lo) * 0.1;
-    return [lo - p, hi + p];
+    // Named lines need room for the name under the lowest one.
+    return [lo - (series.some((s) => s.name) ? p * 2.8 : p), hi + p];
   });
 
   const plotW = $derived(Math.max(1, width - pad.left - pad.right));
@@ -72,9 +77,40 @@
         d: monotonePath(run.map((p) => ({ x: xOf(p.date), y: yOf(p.value) }))),
         single: run.length === 1 ? run[0] : undefined,
       })),
-      dots: s.points.map((p) => ({ x: xOf(p.date), y: yOf(p.value), marker: s.markers?.includes(p.date) ?? false })),
+      dots: s.points.map((p) => ({ x: xOf(p.date), y: yOf(p.value) })),
+      prs: prMarks(s),
+      nameAt: nameSpot(s),
     })),
   );
+
+  // The name sits where the line starts, on the side the line is moving away from.
+  function nameSpot(s: ChartSeries) {
+    const first = s.points[0];
+    if (!s.name || !first) return undefined;
+    const x = xOf(first.date);
+    const near = s.points.filter((p) => xOf(p.date) - x < 48);
+    const rising = near[near.length - 1].value >= first.value;
+    // PR labels always sit above the line, so a name near one goes below.
+    const below = rising || prMarks(s).some((m) => m.labelled && m.x - x < 60);
+    return { x, y: yOf(first.value) + (below ? 18 : -10) };
+  }
+
+  function prMarks(s: ChartSeries) {
+    const marks = s.points.filter((p) => s.markers?.includes(p.date)).map((p) => ({ x: xOf(p.date), y: yOf(p.value), text: `PR ${yFormat(p.value)}` }));
+    const labelled = spaced(marks.map((m) => m.x), 56);
+    return marks.map((m, i) => ({ ...m, labelled: labelled[i] }));
+  }
+
+  const yTicks = $derived(niceTicks(yDomain[0], yDomain[1], 3));
+  // Two labels that round to the same text would read as a mistake, so the second one goes.
+  const yLabels = $derived(yTicks.major.map((v, i) => (i && yFormat(v) === yFormat(yTicks.major[i - 1]) ? '' : yFormat(v))));
+  // One tick a week, or one every 30 days once weeks would blur together, counted back from the right edge.
+  const xTicks = $derived.by(() => {
+    const step = x1 - x0 > 200 ? 30 : 7;
+    const out: number[] = [];
+    for (let d = x1; d >= x0; d -= step) out.push(pad.left + ((d - x0) / (x1 - x0)) * plotW);
+    return out;
+  });
 
   const dates = $derived([...new Set(allPoints.map((p) => p.date))].sort());
   const xs = $derived(dates.map(xOf));
@@ -118,7 +154,7 @@
 </script>
 
 <div class="readout num" aria-live="polite">
-  {#each readout as line, i}<span class:lead={i === 0}>{line}</span>{/each}
+  {#each readout as line, i}<span class:lead={i === 0} class:is-pr={line === 'PR'}>{line}</span>{/each}
 </div>
 <div class="plot" bind:clientWidth={width} style:height="{height}px">
   {#if width > 0}
@@ -143,8 +179,13 @@
       <line class="axis" x1={pad.left} x2={width - pad.right} y1={height - pad.bottom} y2={height - pad.bottom} />
       <text class="tick" x={pad.left} y={height - 6}>{formatShortDate(from, today)}</text>
       <text class="tick" x={width - pad.right} y={height - 6} text-anchor="end">{formatShortDate(to, today)}</text>
-      <text class="tick" x={width - pad.right} y={pad.top - 8} text-anchor="end">{yFormat(yDomain[1])}</text>
-      <text class="tick" x={width - pad.right} y={height - pad.bottom - 4} text-anchor="end">{yFormat(yDomain[0])}</text>
+      {#each xTicks as x}<line class="axis" x1={x} x2={x} y1={height - pad.bottom} y2={height - pad.bottom + 5} />{/each}
+      <line class="axis" x1={width - pad.right + 8} x2={width - pad.right + 8} y1={pad.top} y2={height - pad.bottom} />
+      {#each yTicks.minor as v}<line class="axis" x1={width - pad.right + 8} x2={width - pad.right + 11} y1={yOf(v)} y2={yOf(v)} />{/each}
+      {#each yTicks.major as v, i}
+        <line class="axis" x1={width - pad.right + 8} x2={width - pad.right + 15} y1={yOf(v)} y2={yOf(v)} />
+        <text class="tick" x={width} y={yOf(v) + 4} text-anchor="end">{yLabels[i]}</text>
+      {/each}
 
       {#key animateKey + width}
         {#each drawn as s (s.key)}
@@ -156,10 +197,14 @@
                 <path class="line draw" d={run.d} pathLength="1" />
               {/if}
             {/each}
-            {#if s.tone !== 'main'}
-              {#each s.dots as dot}<circle class="dot" cx={dot.x} cy={dot.y} r={s.tone === 'faint' ? 2 : 2.5} />{/each}
+            {#if s.tone === 'faint'}
+              {#each s.dots as dot}<circle class="dot" cx={dot.x} cy={dot.y} r="2" />{/each}
             {/if}
-            {#each s.dots.filter((d) => d.marker) as dot}<circle class="pr" cx={dot.x} cy={dot.y} r="4" />{/each}
+            {#each s.prs as m}
+              <line class="pr" x1={m.x} x2={m.x} y1={m.y - 4} y2={m.y - (m.labelled ? 14 : 9)} />
+              {#if m.labelled}<text class="pr-label" x={Math.min(m.x, width - pad.right)} y={Math.max(10, m.y - 18)} text-anchor={m.x < 28 ? 'start' : m.x > width - pad.right - 24 ? 'end' : 'middle'}>{m.text}</text>{/if}
+            {/each}
+            {#if s.nameAt}<text class="name" x={s.nameAt.x} y={s.nameAt.y}>{s.name}</text>{/if}
           </g>
         {/each}
       {/key}
@@ -175,33 +220,37 @@
 <style>
   .readout { display: flex; flex-wrap: wrap; gap: 4px 12px; min-height: 2.6em; align-content: flex-start; font-size: 0.8125rem; color: var(--text-2); }
   .readout .lead { color: var(--text); font-weight: 600; }
+  .readout .is-pr { color: var(--pr); font-weight: 600; }
   .plot { position: relative; }
   svg { display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: visible; }
   svg:focus { outline: none; }
-  svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-  .axis { stroke: var(--separator); stroke-width: 1; }
-  .tick { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  svg:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+  .axis { stroke: var(--tick); stroke-width: 1; shape-rendering: crispEdges; }
+  .tick, .name, .pr-label { font-family: var(--font-num); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .tick { fill: var(--text-3); }
+  .name { fill: var(--text-2); }
+  .pr-label { fill: var(--text); font-weight: 600; }
   .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .main .line { stroke: var(--accent); stroke-width: 3; }
+  .main .line { stroke: var(--accent); stroke-width: var(--chart-line); }
   .main .dot { fill: var(--accent); }
-  .secondary .line { stroke: var(--text-2); stroke-width: 1.5; }
+  .secondary .line { stroke: var(--text-2); stroke-width: 1; }
   .secondary .dot { fill: var(--text-2); }
   .faint { opacity: 0.25; }
   .faint .line { stroke: var(--text); stroke-width: 1; }
   .faint .dot { fill: var(--text); }
-  .pr { fill: var(--pr); stroke: var(--surface); stroke-width: 1.5; }
+  .pr { stroke: var(--text); stroke-width: 1; }
   .rule { stroke: var(--text-2); stroke-width: 1; }
   .scrub-dot { fill: var(--surface); stroke-width: 2; stroke: var(--text-2); }
   .scrub-dot.main { stroke: var(--accent); }
   .scrub-dot.faint { stroke: var(--text-2); }
 
-  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  .dot, .pr { animation: fade 300ms ease-out 450ms both; }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw calc(var(--motion) * 2) cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .dot, .pr, .pr-label { animation: fade calc(var(--motion) * 0.8) ease-out calc(var(--motion) * 1.8) both; }
   .faint .dot { animation-delay: 0ms; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .draw { stroke-dasharray: none; stroke-dashoffset: 0; animation: fade 200ms ease-out both; }
-    .dot, .pr { animation: fade 200ms ease-out both; }
+    .dot, .pr, .pr-label { animation: fade 200ms ease-out both; }
   }
 </style>

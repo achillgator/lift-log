@@ -12,6 +12,8 @@
     onchange?.(v);
   }
 
+  const selected = $derived(options.findIndex((o) => o.value === value));
+
   // Arrow keys move the selection, like native radio groups.
   function keydown(e: KeyboardEvent, i: number) {
     const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
@@ -19,11 +21,14 @@
     e.preventDefault();
     const next = (i + delta + options.length) % options.length;
     select(options[next].value);
-    ((e.currentTarget as HTMLElement).parentElement?.children[next] as HTMLElement | undefined)?.focus();
+    ((e.currentTarget as HTMLElement).parentElement?.querySelectorAll('button')[next] as HTMLElement | undefined)?.focus();
   }
 </script>
 
 <div class="segmented" role="radiogroup" aria-label={label}>
+  {#if selected >= 0}
+    <span class="thumb" aria-hidden="true" style:width="{100 / options.length}%" style:transform="translateX({selected * 100}%)"></span>
+  {/if}
   {#each options as option, i (option.value)}
     <button
       type="button"
@@ -38,25 +43,43 @@
 
 <style>
   .segmented {
+    position: relative;
     display: flex;
-    gap: 2px;
-    padding: 2px;
     background: var(--surface-2);
     border-radius: var(--radius);
   }
+  /* The selected segment: one step of ground plus a 2 px underline, and it slides. */
+  .thumb {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    padding: 0 2px;
+    transition: transform calc(var(--motion) * 0.9) cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .thumb::before {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--bg);
+    border-radius: max(0px, calc(var(--radius) - 2px));
+    box-shadow: inset 0 -2px 0 var(--text);
+  }
   button {
-    flex: 1;
+    position: relative;
+    flex: 1 1 0;
     min-width: 0;
     min-height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--radius);
     background: transparent;
-    color: var(--text);
+    color: var(--text-2);
     font: inherit;
     font-size: 0.9375rem;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: background calc(var(--motion, 250ms) * 0.6);
   }
-  button[aria-checked='true'] { background: var(--surface); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  button[aria-checked='true'] { color: var(--text); font-weight: 600; }
 </style>
