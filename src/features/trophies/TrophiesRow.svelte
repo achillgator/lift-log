@@ -97,7 +97,7 @@
   .row::-webkit-scrollbar { display: none; }
   .card {
     position: relative; flex: 0 0 158px; scroll-snap-align: start; display: flex; flex-direction: column;
-    background: var(--surface); border-radius: var(--radius); overflow: hidden;
+    background: var(--surface); border-radius: var(--radius-tile); overflow: hidden;
   }
   .open {
     display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; width: 100%; min-height: 44px;
@@ -105,7 +105,7 @@
     -webkit-touch-callout: none; user-select: none; transition: transform 150ms;
   }
   .open:active { transform: scale(0.97); }
-  .open:focus-visible, .add-bw:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
+  .open:focus-visible, .add-bw:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-tile); }
   .top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .glyph { display: flex; color: var(--tier); }
   .tier { font-size: 0.8125rem; font-weight: 600; }

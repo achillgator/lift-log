@@ -65,6 +65,6 @@
   .file { margin-bottom: 12px; word-break: break-all; }
   .err { margin: 0; padding: 10px var(--space); border-top: 1px solid var(--separator); color: var(--danger); font-size: 0.9375rem; }
   .err:first-child { border-top: 0; }
-  .confirm { padding: var(--space); background: var(--surface); border-radius: var(--radius); }
+  .confirm { padding: var(--space); background: var(--surface); border-radius: var(--radius-tile); }
   .confirm p { margin: 0 0 12px; }
 </style>

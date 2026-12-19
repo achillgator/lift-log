@@ -88,7 +88,7 @@
   .change strong { color: var(--text); font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; margin-right: 4px; }
   .toggle {
     display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 var(--space);
-    background: var(--surface); border-radius: var(--radius); margin: -4px 0 12px;
+    background: var(--surface); border-radius: var(--radius-tile); margin: -4px 0 12px;
   }
   input { width: 22px; height: 22px; accent-color: var(--accent); }
   input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

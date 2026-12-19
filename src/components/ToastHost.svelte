@@ -22,11 +22,11 @@
     position: fixed;
     left: var(--space);
     right: var(--space);
-    bottom: calc(var(--tab-height) + 8px + var(--pinned-bar, 0px) + env(safe-area-inset-bottom));
+    bottom: calc(var(--tab-height) + var(--gap-2) + var(--pinned-bar, 0px) + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--gap-2);
     pointer-events: none;
   }
   .host > :global(*) { pointer-events: auto; }

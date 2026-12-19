@@ -20,6 +20,6 @@
   button {
     pointer-events: auto; min-height: 44px; padding: 0 var(--space);
     background: var(--surface); color: var(--text); border: 1px solid var(--separator);
-    border-radius: var(--radius); font: inherit;
+    border-radius: var(--radius-tile); font: inherit;
   }
 </style>

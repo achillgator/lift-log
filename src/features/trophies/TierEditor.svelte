@@ -128,7 +128,7 @@
 <style>
   h2 { font-size: 1.0625rem; font-weight: 600; margin: 0 0 4px; }
   .note { margin: 0 0 12px; color: var(--text-2); font-size: 0.8125rem; }
-  .group { background: var(--surface); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .group { background: var(--surface); border-radius: var(--radius-tile); margin-bottom: 16px; overflow: hidden; }
   .lift { display: flex; align-items: center; justify-content: space-between; padding: 10px var(--space) 4px; }
   h3 { font-size: 0.9375rem; font-weight: 600; margin: 0; }
   .row {
