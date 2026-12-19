@@ -1,4 +1,5 @@
 /* App-wide base styles. Colors, radius, spacing and sizes come only from tokens.css (and the Tweaks panel). */
+/* Outfit stays self-hosted only as a numeral option in the Tweaks panel. */
 @font-face {
   font-family: Outfit;
   src: url('./fonts/outfit-latin-wght-normal.woff2') format('woff2');
@@ -8,9 +9,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; color: var(--text); overscroll-behavior: none; }
-html { background: radial-gradient(circle, var(--dot) 0.7px, transparent 1px) 0 0 / 4px 4px, var(--bg); }
+html { background: var(--bg); }
 body {
   font: 17px/1.35 var(--font-text);
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -28,56 +30,71 @@ button, nav, header { user-select: none; -webkit-user-select: none; }
   html, body { min-height: 100vh; }
 }
 
-/* Height of the pinned Start / Resume bar on Home, so toasts sit above it, never on it. */
+/* Height of the pinned Start / Resume button and its gap above the tab bar, so toasts sit above it, never on it. */
 :root { --pinned-bar: 0px; }
-:root:has(.pinned-space) { --pinned-bar: 80px; }
+:root:has(.pinned-space) { --pinned-bar: 60px; }
 
-/* Type scale (rem so text scales with the person's settings). */
-.title-large { margin: 0 0 4px; font-size: 2.125rem; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
-.title { margin: 0 0 8px; font-size: 1.375rem; font-weight: 500; letter-spacing: -0.01em; }
-.headline { margin: 0; font-size: 1.0625rem; font-weight: 500; }
+/* Type scale (rem so text scales with the person's settings). Three weights: 400, 600, 700. */
+.title-large { margin: 0; font-size: 2.125rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.title { margin: 0 0 var(--gap-2); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; }
+.headline { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .footnote { margin: 0; font-size: 0.8125rem; color: var(--text-2); }
 .caption { margin: 0; font-size: 0.75rem; color: var(--text-2); }
-/* Labels over a reading ("Volume", "Next"), in sentence case without a colon. */
-.colon-label { margin: 0; font-size: 0.9375rem; font-weight: 400; color: var(--text-2); }
+/* A bare label over a reading ("Sessions", "Time"): sentence case, no colon. */
+.colon-label { margin: 0; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
 /* Numbers: hierarchy comes from size. Light is only for the hero, so the big number never goes under Regular. */
 .big-number, .hero-number { font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.02em; }
 .big-number { font-size: var(--big-number); font-weight: max(400, var(--hero-weight)); }
-.hero-number { font-size: var(--hero-number); font-weight: var(--hero-weight); }
+.hero-number { font-size: var(--hero-number); font-weight: var(--hero-weight); letter-spacing: -0.03em; }
+/* The unit sits on the number's baseline, 6 px away. */
 .num-unit { margin-left: 6px; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
 
 /* One screen under the tab bar. */
-.screen { padding: calc(env(safe-area-inset-top) + 12px) var(--space) calc(var(--tab-height) + 40px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
-.screen-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; }
-.stack { display: flex; flex-direction: column; gap: 12px; }
-.row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-/* Panels: rounded cards stacked with a dark seam, each lit by the falloff. The one lit panel fades from the ground to the
-   light and holds the screen's main reading; the others start half lit and fade back down. Flat while --falloff is 0%.
-   Good news (PRs, a weight going up) is the one color on a panel. */
-.panels { display: flex; flex-direction: column; gap: 3px; }
-.panel {
-  --text: var(--panel-text); --text-2: var(--panel-text-2); --text-3: var(--panel-text-2); --tick: var(--panel-tick); --pr: var(--good);
-  border-radius: var(--panel-radius); color: var(--text);
-  --separator: color-mix(in srgb, var(--text) 24%, transparent);
-  --half-lit: color-mix(in srgb, var(--falloff-end) 70%, var(--bg)); --low-lit: color-mix(in srgb, var(--falloff-end) 36%, var(--bg));
-  padding: var(--gap-4) var(--space);
-  background: linear-gradient(color-mix(in srgb, var(--half-lit) var(--falloff), var(--surface)), color-mix(in srgb, var(--low-lit) var(--falloff), var(--surface)));
+.screen {
+  padding: calc(env(safe-area-inset-top) + var(--gap-3)) var(--space) calc(var(--tab-height) + env(safe-area-inset-bottom) + var(--gap-5));
+  max-width: 640px; margin: 0 auto;
 }
-.panel.lit { background: linear-gradient(color-mix(in srgb, var(--bg) var(--falloff), var(--surface)), color-mix(in srgb, var(--falloff-end) var(--falloff), var(--surface))); }
+.screen-head { display: flex; align-items: center; gap: var(--gap-2); min-height: 44px; margin-bottom: var(--gap-2); }
+.stack { display: flex; flex-direction: column; gap: var(--gap-3); }
+.row-gap { display: flex; flex-wrap: wrap; gap: var(--gap-2); align-items: center; }
+
+/* Cards: flat grey on the black ground, one card radius, the card gap between them.
+   The class names stay .panels / .panel so screens not restyled yet keep working. */
+.panels { display: flex; flex-direction: column; gap: var(--gap-card); }
+.panel { padding: var(--gap-3) var(--space); border-radius: var(--radius-card); background: var(--surface); color: var(--text); }
+/* The one lit card per screen holds its focal reading: it fades from the surface to --lit-end. Secondary text and
+   ticks switch to the lit tokens, so nothing on its lower half drops under 4.5:1 (text) or 3:1 (ticks); the accent
+   never sits on it. Good news stays green. */
+.panel.lit {
+  --text-2: var(--lit-label); --text-3: var(--lit-label); --tick: var(--lit-tick); --pr: var(--good);
+  --separator: color-mix(in srgb, var(--lit-label) 28%, transparent);
+  background: linear-gradient(var(--surface), var(--lit-end));
+}
+
+/* The pinned Start / Resume above the tab bar: a short fade from the ground, so content doesn't run into the button's
+   edge, then solid ground down to the tab bar. Taps on the fade reach what's under it. */
+.pinned-bar {
+  position: fixed; left: 0; right: 0; z-index: 20;
+  bottom: calc(var(--tab-height) + env(safe-area-inset-bottom));
+  padding: var(--gap-4) var(--space) var(--gap-2);
+  background: linear-gradient(transparent, var(--bg) var(--gap-4));
+  pointer-events: none;
+}
+.pinned-bar > * { max-width: 608px; margin: 0 auto; pointer-events: auto; }
 
 /* Dev-only marker for slots other sessions fill in. */
-.slot { padding: 12px var(--space); margin-bottom: 24px; border: 1px dashed var(--separator); border-radius: var(--radius); color: var(--text-2); font-size: 0.8125rem; }
+.slot { padding: var(--gap-2) var(--space); margin-bottom: var(--gap-4); border: 1px dashed var(--separator); border-radius: var(--radius-tile); color: var(--text-2); font-size: 0.8125rem; }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* Fields are filled one surface step up, like iOS, with no border. */
 textarea, select {
   width: 100%;
-  border: 1px solid var(--tick);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-tile);
+  background: var(--surface-2);
   color: var(--text);
-  padding: 10px 12px;
+  padding: var(--gap-2) var(--gap-3);
 }
 select { min-height: 44px; }
 

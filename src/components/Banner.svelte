@@ -34,15 +34,17 @@
     gap: var(--gap-2);
     min-height: 56px;
     padding: var(--gap-2) var(--gap-2) var(--gap-2) var(--space);
-    margin-bottom: var(--gap-3);
+    margin-bottom: var(--gap-card);
     background: var(--surface);
-    border-radius: var(--panel-radius);
+    border-radius: var(--radius-card);
   }
   .tone { flex: none; display: grid; margin-right: var(--gap-1); color: var(--text-2); }
   .danger .tone, .danger strong { color: var(--danger); }
-  .text { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 0.9375rem; }
+  .text { flex: 1; display: flex; flex-direction: column; gap: var(--gap-1); padding-block: var(--gap-1); font-size: 0.9375rem; line-height: 1.25; }
   strong { font-weight: 600; }
   .text span { color: var(--text-2); }
+  /* The action sits 8 px in from the card's edge, so its corners nest in the card's. */
+  .banner :global(.btn) { border-radius: max(0px, calc(var(--radius-card) - var(--gap-2))); }
   .dismiss { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--text-2); cursor: pointer; transition: transform calc(var(--motion) * 0.4) ease-out; }
   .dismiss:active { transform: scale(0.92); }
 </style>

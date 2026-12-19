@@ -32,7 +32,7 @@
     top: 6px;
     height: 31px;
     border-radius: 16px;
-    background: transparent;
+    background: var(--surface-2);
     box-shadow: inset 0 0 0 1.5px var(--tick);
     transition: background calc(var(--motion) * 0.8), box-shadow calc(var(--motion) * 0.8);
   }

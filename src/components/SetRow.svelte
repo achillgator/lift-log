@@ -103,16 +103,17 @@
 </div>
 
 <style>
-  .setrow { border-top: 1px solid var(--separator); }
+  .setrow { position: relative; }
+  .setrow::before { content: ''; position: absolute; top: 0; left: var(--space); right: 0; border-top: 0.5px solid var(--separator); }
   .main { display: flex; align-items: center; min-height: var(--row-height); }
   .toggle {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--gap-3);
     min-height: var(--row-height);
-    padding: 8px 0 8px var(--space);
+    padding: var(--gap-2) 0 var(--gap-2) var(--space);
     border: 0;
     background: transparent;
     color: var(--text);
@@ -124,7 +125,7 @@
     flex: none;
     width: 28px;
     height: 28px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
     display: grid;
     place-items: center;
     font-size: 0.8125rem;
@@ -138,23 +139,23 @@
   /* The check draws itself in; the state itself changes at once. */
   .check :global(svg path) { stroke-dasharray: 24; animation: draw calc(var(--motion) * 0.6) ease-out both; }
   @keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
-  .reading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .reading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-2); }
   .summary { font-size: 1.375rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; white-space: pre-wrap; }
   .u { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
   .planned .summary { color: var(--text-2); font-weight: 400; }
   .skipped .summary { color: var(--text-3); font-weight: 400; }
-  .tag { font-size: 0.75rem; color: var(--text-2); padding-right: 4px; }
+  .tag { font-size: 0.8125rem; color: var(--text-2); padding-right: var(--gap-1); }
   .more {
     flex: none;
     width: 44px;
     height: 44px;
-    margin-right: 8px;
+    margin-right: var(--gap-2);
     display: grid;
     place-items: center;
     border: 0;
     background: transparent;
     color: var(--text-3);
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
     cursor: pointer;
   }
   .chev { display: grid; transition: transform calc(var(--motion) * 0.8) cubic-bezier(0.22, 1, 0.36, 1); }
@@ -163,15 +164,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    padding: 0 8px 8px calc(var(--space) + 40px);
+    padding: 0 var(--gap-2) var(--gap-2) calc(var(--space) + 44px);
     color: var(--danger);
     font-size: 0.9375rem;
   }
   .editor {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 4px var(--space) 12px calc(var(--space) + 40px);
+    gap: var(--gap-2);
+    padding: var(--gap-1) var(--space) var(--gap-3) calc(var(--space) + 44px);
   }
-  .actions { display: flex; gap: 4px; width: 100%; }
+  .actions { display: flex; gap: var(--gap-1); width: 100%; }
 </style>

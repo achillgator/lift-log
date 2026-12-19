@@ -11,7 +11,8 @@ test('copy values lists only changed tokens', () => {
 test('warmth mixes the default background', () => {
   expect(warmthCss('#f4f4f2', 0)).toBe('#f4f4f2');
   expect(warmthCss('#f4f4f2', 10)).toBe('color-mix(in srgb, #f4f4f2, #ff8a3d 5%)');
-  expect(changedCss({ '--bg': '-4' }, defaults)).toContain('#3d8aff 2%');
+  // Background warmth left the Tweaks list in the Hybrid pass, so --bg is copied as written.
+  expect(changedCss({ '--bg': '#0a0a0a' }, defaults)).toBe(':root {\n  --bg: #0a0a0a;\n}');
 });
 
 test('stored values round-trip and bad JSON is ignored', () => {

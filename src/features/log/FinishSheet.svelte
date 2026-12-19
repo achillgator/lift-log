@@ -133,7 +133,7 @@
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 24px; text-align: center; }
   .stats div { display: flex; flex-direction: column; }
   .pr { color: var(--pr); }
-  .cal { width: 6ch; min-height: 44px; border: 0; background: var(--surface-2); border-radius: var(--radius); color: var(--text); text-align: center; }
+  .cal { width: 6ch; min-height: 44px; border: 0; background: var(--surface-2); border-radius: var(--radius-tile); color: var(--text); text-align: center; }
   .effort { margin-bottom: 24px; }
   .effort-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 var(--space); }
   .effort-head h3 { font-weight: 400; }

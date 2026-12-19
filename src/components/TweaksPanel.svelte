@@ -85,19 +85,19 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--gap-1) var(--gap-3);
     min-height: 52px;
-    padding: 4px var(--space);
-    border-top: 1px solid var(--separator);
+    padding: var(--gap-1) var(--space);
+    border-top: 0.5px solid var(--separator);
   }
   .tweak:first-child { border-top: 0; }
   .name { display: flex; flex-direction: column; font-size: 0.9375rem; }
   code { font-size: 0.75rem; color: var(--text-2); }
-  .range { display: flex; align-items: center; gap: 8px; }
+  .range { display: flex; align-items: center; gap: var(--gap-2); }
   input[type='range'] { width: 130px; min-height: 44px; accent-color: var(--text); }
-  input[type='color'] { width: 52px; height: 36px; border: 1px solid var(--tick); border-radius: var(--radius); background: none; padding: 2px; }
+  input[type='color'] { width: 52px; height: 36px; border: 1px solid var(--tick); border-radius: var(--radius-tile); background: none; padding: 2px; }
   select { width: auto; max-width: 160px; }
   output { min-width: 5ch; text-align: right; font-size: 0.8125rem; color: var(--text-2); }
   .actions { margin: calc(-1 * var(--gap-2)) 0 var(--gap-4); }
-  .copied { padding: 12px; background: var(--surface); border-radius: var(--radius); font-size: 0.8125rem; overflow-x: auto; user-select: text; }
+  .copied { padding: var(--gap-3); background: var(--surface); border-radius: var(--radius-card); font-size: 0.8125rem; overflow-x: auto; user-select: text; }
 </style>

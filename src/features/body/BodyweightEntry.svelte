@@ -59,13 +59,13 @@
 </section>
 
 <style>
-  .entry { background: var(--surface); border-radius: var(--radius); padding: 12px var(--space) 16px; margin-bottom: 12px; }
+  .entry { background: var(--surface); border-radius: var(--radius-tile); padding: 12px var(--space) 16px; margin-bottom: 12px; }
   .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   h2 { font-size: 1.0625rem; font-weight: 600; margin: 0; }
   .note { color: var(--text-2); font-size: 0.8125rem; }
   .hint { margin: 8px 0 0; color: var(--text-2); font-size: 0.875rem; text-align: center; }
   .save {
-    display: block; width: 100%; min-height: 50px; margin-top: 16px; border: 0; border-radius: var(--radius);
+    display: block; width: 100%; min-height: 50px; margin-top: 16px; border: 0; border-radius: var(--radius-tile);
     background: var(--accent); color: var(--surface); font: inherit; font-weight: 600; transition: transform 120ms;
     -webkit-touch-callout: none;
   }

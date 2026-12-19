@@ -44,7 +44,7 @@ Training day (a routine is planned today), top to bottom:
    only when it went up); last result in this routine ("last: 210 × 5,5,4"); a stall
    flag with the deload suggestion ("Stalled 2 weeks · try 180 lb"). Runs show distance,
    or interval count with target time. Tapping a line opens its chart in Progress. A
-   square + key beside the title is "Log something else" ("Log anyway" on a rest day).
+   round + button beside the title is "Log something else" ("Log anyway" on a rest day).
    During a workout of today's routine, the first line's ruler fills set by set.
 4. The week: a Sunday–Saturday chart plus readings for sessions ("N / M", M = planned
    weekdays) and minutes (from durationMin). Each finished workout is a vertical line
@@ -291,7 +291,7 @@ iOS/Safari can evict site storage, and users can clear website data, so protect 
 The look comes from DESIGN.md (written from the Claude Design handoff). It is the source of truth for colors, type, spacing, radii and components. The look rules below hold until DESIGN.md lands; after that they apply only where DESIGN.md is silent. The functional requirements in them (tabular numerals, AA contrast, 44 pt targets, 16 px inputs, reduced motion, safe areas, dark mode, no CDN) always hold. Design skills (apple-design, Impeccable) are advisors: when one conflicts with DESIGN.md, DESIGN.md wins.
 
 **Typography**
-- One face for text and numerals until DESIGN.md decides: Outfit, self-hosted and precached with the app (never a CDN), with the system stack behind it. Text and numeral face each have a Tweak (SF Pro; SF Pro Rounded via `ui-rounded` for numerals). Fonts are a deliberate choice set in DESIGN.md; ignore tooling that flags them.
+- Text in SF Pro through the system stack. Numerals in `--font-num`, a Tweak until DESIGN.md decides: SF Pro, SF Pro Rounded (`ui-rounded`) or Outfit (self-hosted and precached with the app, never a CDN). Fonts are a deliberate choice set in DESIGN.md; ignore tooling that flags them.
 - A type scale (e.g., Large Title 34, Title 22–28, Headline 17 semibold, Body 17, Callout 16, Footnote 13, Caption 12, plus a Big Number size), in rem units.
 - `font-variant-numeric: tabular-nums` on all numbers (weights, reps, totals) so digits don't jitter. Key numbers are big (size, not weight, makes the hierarchy); they're the hero of this app and must be readable at arm's length in dim light.
 - Tight letter-spacing on large titles (about -0.02em). Limit to 2–3 font weights.
@@ -300,9 +300,9 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Design tokens as CSS custom properties (`src/styles/tokens.css`): background, secondary background, surface, text, secondary text, separator, one accent, PR color, destructive red, and the five trophy tier colors. One accent; neutrals do the rest. Tier colors appear only on trophies.
 - Full dark mode via `prefers-color-scheme` (default to system), near-black background in dark mode, layered surfaces. All text passes WCAG AA (4.5:1).
 - Grouped, inset lists (iOS Settings style), with one group per exercise and never a card per set or cards inside cards. Consistent radii, hairline separators, no heavy borders. No glow or emoji anywhere.
-- Panels carry the look where you read (Home so far; the other screens follow): rounded cards (`--panel-radius`) stacked with a 3 px dark seam on a near-black ground with a faint dot grid, each lit by one warm falloff (`.panels`, `.panel` in global.css). One `lit` panel per screen fades from the ground to the light and holds the main reading; the others start half lit and fade down. Text and ticks are stronger on panels, so text keeps 4.5:1 down to the light end. Labels are sentence case without colons. The falloff is the only gradient besides lit keys: never on text or banners. A Tweak turns it off.
-- Almost colorless: the one color on Home is a muted green (`--good`) for good news, a PR or a weight going up (on panels it replaces the PR color). The orange accent is only the main chart line; screens not restyled yet (all but Home) still use it for links and marks. Start (or Resume) is `Button`'s `start` variant, a lit key; main actions elsewhere use `primary` (off-white).
-- Keys, not flat buttons: square tiles with a faint lower edge; the active or main one is lit from below with a bright 2 px lower edge (`SquareIconButton`, Start, the tabs). The tab bar is a solid tray of four such keys. No translucent material.
+- Instrument readouts on Dark Native iOS: flat grey cards (`--surface`, `--radius-card`, `--gap-card` apart; `.panels` and `.panel` in global.css) on a true black ground, with no borders or shadows; elevation is one surface step. One lit card per screen (`.panel.lit`) holds the focal reading and fades from `--surface` to `--lit-end`; on it secondary text and ticks switch to `--lit-label` and `--lit-tick`, so text keeps 4.5:1 down to its end. The lit card is the only gradient: never on text, buttons or banners. Labels are sentence case without colons. Spacing comes from the 4/8/16/24/32 ladder; buttons, fields and steppers use `--radius-tile`.
+- Almost colorless: one orange accent, only on Start / Resume (`Button`'s `start` variant: 52 pt, filled, black label) and the main chart line. The one other color on Home is green (`--good`) for good news, a PR or a weight going up. Screens not restyled yet (all but Home) may still use the accent for links and marks. Main actions elsewhere use `primary` (off-white).
+- The tab bar is the standard iOS bar: full width, 49 pt plus the safe area, translucent material (`--tabbar-bg` with a backdrop blur) and a 0.5 px top hairline, each tab an icon over its label, the active one in `--text`. It turns opaque (`--tabbar-solid`) under Reduce Transparency or without backdrop-filter, and nothing behind it is readable. Header actions are round 44 pt icon buttons (`IconButton`). No tiles or keys.
 
 **Layout**
 - 4/8pt spacing grid; consistent horizontal margins (16–20px).
@@ -321,7 +321,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Skip haptics: iOS Safari does not support `navigator.vibrate`, and the known workarounds are unreliable. Use strong visual feedback instead (press states, animated checks).
 
 **Tuning (dev-only Tweaks panel)**
-- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the open calls come first (numeral face and text face; hero weight; the panel gradient and its light color; line-art or pixel trophies), then big and hero number size, accent, background warmth, the surface steps, hairline color, side margin, radius, set-row height, chart line weight, motion speed and the remaining colors.
+- At the top of `#/kitchen-sink`: a control for every token in `tokens.css` that is a taste decision. DESIGN.md lists them; until it lands, the open calls come first (numeral face; hero weight; the lit card's end color; line-art or pixel trophies), then big and hero number size, accent, tile radius, card radius, card gap, set-row height, chart line weight, motion speed, side margin and the color tokens (surfaces, text, hairline, tick, the lit card's label and tick, good news, PR, destructive, tiers).
 - Changes apply app-wide through CSS variables and are stored in localStorage only, never Dexie. The panel has Reset and "Copy values" (only the changed tokens, as CSS).
 - Copied values get locked into `tokens.css` and DESIGN.md in the next session, then the panel is reset. The panel never ships as a user feature; it stays behind Settings → Components.
 
@@ -336,7 +336,7 @@ The look comes from DESIGN.md (written from the Claude Design handoff). It is th
 - Consistency over novelty: same radii, spacing, icon stroke width and animation curves everywhere. The same SetRow is used in logging, editing and history.
 
 ### Code organization
-- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListGroup, ListRow, Switch, TextField, Toast, Banner, EmptyState, SegmentedControl, TabBar, SquareIconButton; the data graphics TickRuler, SetRuler, WeekChart, RepTicks, Readout, ChartHeader, SessionCard and TrophyArt, which shows TrophyGlyph or TrophySprite; ChartCard, LineChart and BarChart live in `src/features/progress/`), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
+- `src/db/` (Dexie schema, migrations, queries, seed), `src/features/` (log, routines, progress, trophies, body, history, habits, settings), `src/components/` (design-system primitives: Button, Stepper, SetRow, Sheet, ListGroup, ListRow, Switch, TextField, Toast, Banner, EmptyState, SegmentedControl, TabBar, IconButton; the data graphics TickRuler, SetRuler, WeekChart, RepTicks, Readout, ChartHeader, SessionCard and TrophyArt, which shows TrophyGlyph or TrophySprite; ChartCard, LineChart and BarChart live in `src/features/progress/`), `src/styles/` (tokens.css, global.css), `src/lib/` (export/import, paste-log parser, progression math, units, dates), `src/pwa/` (registration, update toast).
 - TypeScript throughout. Components never talk to Dexie directly; they go through `src/db`.
 - Progression rules, e1RM, trophy tiers, stall rule, derived lifts, the paste-log parser and migrations are pure functions with Vitest tests.
 - Build the design-system primitives first (shown on a `#/kitchen-sink` page linked from Settings, with the Tweaks panel at the top), then the features on top, so the whole app inherits the same look.

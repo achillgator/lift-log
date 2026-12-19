@@ -8,9 +8,11 @@
   import { liveKeyed } from '../../db/live.svelte';
   import type { Exercise, Habit, HabitLog, LoggedSet, PlanPreview, Routine, Session, Settings } from '../../db/types';
   import { go } from '../../lib/router';
-  import SquareIconButton from '../../components/SquareIconButton.svelte';
+  import IconButton from '../../components/IconButton.svelte';
   import WeekChart from '../../components/WeekChart.svelte';
   import Plus from 'lucide-svelte/icons/plus';
+  import CircleCheck from 'lucide-svelte/icons/circle-check';
+  import Circle from 'lucide-svelte/icons/circle';
   import Banner from '../../components/Banner.svelte';
   import Button from '../../components/Button.svelte';
   import { formatDate, todayISO, weekdayName, parseDate } from '../../components/format';
@@ -171,13 +173,13 @@
   {/each}
 
   <header class="head">
-    <div>
-      <p class="footnote date">{formatDate(today)}{doneToday ? ' · Logged today' : ''}</p>
+    <p class="footnote date">{formatDate(today)}{doneToday ? ' · Logged today' : ''}</p>
+    <div class="title-row">
       <h1 class="title-large">{planned.value ? planned.value.name : planned.loaded ? 'Rest day' : ''}</h1>
+      {#if planned.loaded}
+        <IconButton icon={Plus} label={planned.value ? 'Log something else' : 'Log anyway'} onclick={() => (picking = true)} />
+      {/if}
     </div>
-    {#if planned.loaded}
-      <SquareIconButton icon={Plus} label={planned.value ? 'Log something else' : 'Log anyway'} onclick={() => (picking = true)} />
-    {/if}
   </header>
 
   {#each tierUps.value as t (t.exerciseId)}
@@ -205,7 +207,7 @@
         <section class="panels-in" aria-label="Today's plan">
           {#if lead}<PlanLead line={lines[0]} {lead} name={exerciseName(lines[0].exerciseId)} {extras} done={leadDone} />{/if}
           {#if lines.length > (lead ? 1 : 0)}
-            <div class="panel rest" class:lit={!lead}>
+            <div class="panel rest">
               <PlanLines lines={lead ? lines.slice(1) : lines} name={exerciseName} {extras} limit={PLAN_PREVIEW_LINES - (lead ? 1 : 0)} />
             </div>
           {/if}
@@ -233,7 +235,7 @@
     <!-- TODO (SPEC): the habits heatmap this row opens comes with v1.1's calendar heatmap. -->
     <section class="habits" aria-label="Today's habits">
       {#each habits.value as h (h.id)}
-        <button type="button" class="habit" aria-pressed={doneHabits.has(h.id)} onclick={() => toggleHabit(h.id)}>{h.name}</button>
+        <button type="button" class="habit" aria-pressed={doneHabits.has(h.id)} onclick={() => toggleHabit(h.id)}>{#if doneHabits.has(h.id)}<CircleCheck size={20} strokeWidth={1.5} aria-hidden="true" />{:else}<Circle size={20} strokeWidth={1.5} aria-hidden="true" />{/if}{h.name}</button>
       {/each}
     </section>
   {/if}
@@ -265,12 +267,12 @@
 
 {#if draft}
   {@const d = draft}
-  <div class="pinned"><div class="pinned-inner">
+  <div class="pinned-bar"><div>
     <Button variant="start" block onclick={() => go(`log/${d.id}`)}>Resume {routineName(d.routineId)}</Button>
   </div></div>
 {:else if planned.value}
   {@const p = planned.value}
-  <div class="pinned"><div class="pinned-inner">
+  <div class="pinned-bar"><div>
     {#if doneToday}
       {@const t = doneToday}
       <Button block onclick={() => go(`log/${t.id}/history`)}>View today's workout</Button>
@@ -290,41 +292,41 @@
 {/if}
 
 <style>
-  /* Room for the pinned Start above the tab bar. */
-  .home.pinned-space { padding-bottom: calc(96px + 80px + env(safe-area-inset-bottom)); }
-  .date { margin: 0; }
-  .title-large { min-height: 1.15em; margin-bottom: var(--gap-4); }
-  .panels { margin-bottom: var(--gap-4); }
+  /* Good news on Home (a weight going up, a PR) is green. */
+  .home { --pr: var(--good); }
+  /* Room for the pinned Start (its fade, 52 pt, the gap above the tab bar) so the last card clears it. */
+  .home.pinned-space { padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 100px); }
+  .head { margin-bottom: var(--gap-4); }
+  .date { margin: 0 0 var(--gap-1); }
+  .title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-3); }
+  .title-large { min-height: 1.15em; min-width: 0; overflow-wrap: anywhere; }
+  .panels { margin-bottom: var(--gap-card); }
   .tier-note {
     display: block; min-height: 44px; margin-bottom: var(--gap-3); padding: 0; border: 0; background: none; color: var(--text);
     font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--tick); text-underline-offset: 4px; cursor: pointer;
   }
   .panels-in { display: contents; }
-  .rest { padding-block: var(--gap-2); }
+  .rest { padding-block: var(--gap-1); }
   .empty { margin: 0; padding: var(--gap-3) var(--space); }
-  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap-3); }
   .next {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding-block: var(--gap-3);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--gap-2); width: 100%; min-height: 56px;
     border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
   }
-  .next:active { opacity: 0.8; }
+  .next :global(svg) { flex: none; color: var(--text-2); }
+  .next:active { background: var(--surface-2); }
   .next:focus-visible { outline-offset: -4px; }
   .muted { color: var(--text-2); }
-  .week { display: flex; flex-direction: column; gap: var(--gap-4); }
-  .heading { margin: 0; font-size: 1.0625rem; }
-  .split { display: grid; grid-template-columns: 2fr 3fr; padding-top: var(--gap-4); border-top: 1px solid var(--separator); }
+  .week { display: flex; flex-direction: column; gap: var(--gap-2); }
+  .heading { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+  .split { display: grid; grid-template-columns: 2fr 3fr; margin-top: var(--gap-2); padding-top: var(--gap-3); border-top: 0.5px solid var(--separator); }
   .split > :global(:last-child) { padding-left: var(--space); border-left: 1px dashed var(--tick); }
-  .habits { display: flex; flex-wrap: wrap; gap: 2px; margin: var(--gap-4) 0; }
+  .habits { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin: var(--gap-card) 0 0; }
   .habit {
-    min-height: 44px; padding: 0 var(--gap-3); border: 0; border-radius: var(--radius); background: var(--surface);
-    color: var(--text-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: var(--gap-2); min-height: 44px; padding: 0 var(--gap-3) 0 var(--gap-2); border: 0;
+    border-radius: var(--radius-tile); background: var(--surface); color: var(--text); font: inherit; font-size: 0.9375rem; cursor: pointer;
   }
-  .habit[aria-pressed='true'] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--text); }
-  .pinned {
-    position: fixed; left: 0; right: 0; z-index: 20;
-    bottom: calc(var(--tab-height) + 1px + env(safe-area-inset-bottom));
-    padding: 8px var(--space);
-    background: var(--bg);
-  }
-  .pinned-inner { max-width: 640px; margin: 0 auto; }
+  .habit:active { transform: scale(0.97); }
+  .habit :global(svg) { flex: none; color: var(--tick); }
+  .habit[aria-pressed='true'] { background: var(--surface-2); }
+  .habit[aria-pressed='true'] :global(svg) { color: var(--text); }
 </style>

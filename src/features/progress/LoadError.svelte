@@ -9,7 +9,7 @@
 </div>
 
 <style>
-  .error { background: var(--surface); border-radius: var(--radius); padding: 12px var(--space); margin-bottom: 12px; }
+  .error { background: var(--surface); border-radius: var(--radius-tile); padding: 12px var(--space); margin-bottom: 12px; }
   p { margin: 0; }
   strong { color: var(--danger); }
   .detail { margin-top: 6px; font-size: 0.8125rem; color: var(--text-2); }

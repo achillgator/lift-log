@@ -24,7 +24,8 @@
 <style>
   .readout { display: flex; flex-direction: column; gap: var(--gap-1); min-width: 0; }
   .value { margin: 0; white-space: nowrap; }
-  .pr { margin-left: 8px; color: var(--pr); font-weight: 600; }
+  .pr { margin-left: var(--gap-2); color: var(--pr); font-weight: 600; }
   .none { color: var(--text-3); }
   .footnote { margin-top: var(--gap-1); }
+  .value .hero-number + :global(.num-unit) { color: var(--text); }
 </style>

@@ -3,7 +3,7 @@
   import type { HTMLButtonAttributes } from 'svelte/elements';
 
   interface Props extends HTMLButtonAttributes {
-    /** start: the lit key, only for Start or Resume. primary: the main action anywhere else. */
+    /** start: the one accent button, only for Start or Resume. primary: the main action anywhere else (off-white). */
     variant?: 'start' | 'primary' | 'secondary' | 'plain' | 'danger';
     size?: 'regular' | 'small';
     block?: boolean;
@@ -18,11 +18,11 @@
   .btn {
     min-height: 44px;
     min-width: 44px;
-    padding: 0 var(--space);
+    padding: 0 var(--gap-3);
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
     font: inherit;
-    font-weight: 500;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -32,15 +32,15 @@
   }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: default; }
-  .start {
-    min-height: 56px; color: var(--text); font-size: 1.0625rem;
-    background: linear-gradient(var(--surface-2), color-mix(in srgb, var(--key-light) var(--falloff), var(--surface-2)));
-    box-shadow: inset 0 -2px 0 var(--text), inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent);
-  }
+  /* Filled buttons go grey when disabled, so neither the accent nor white shows in a second shade. */
+  .start:disabled, .primary:disabled { opacity: 1; background: var(--surface-2); color: var(--text-2); }
+  /* Start / Resume: 52 pt, filled with the accent, a black label. */
+  .start { min-height: 52px; background: var(--accent); color: var(--on-accent); font-size: 1.0625rem; }
   .primary { background: var(--text); color: var(--bg); }
   .secondary { background: var(--surface-2); color: var(--text); }
   .plain { background: transparent; color: var(--text); }
   .danger { background: transparent; color: var(--danger); }
-  .small { padding: 0 12px; font-size: 0.9375rem; }
+  .small { padding: 0 var(--gap-3); font-size: 0.9375rem; }
+  .regular.start { padding: 0 var(--gap-4); }
   .block { display: flex; width: 100%; }
 </style>

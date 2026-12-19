@@ -110,16 +110,17 @@
     transition: transform calc(var(--motion) * 0.8) ease-out;
   }
   .sheet.dragging { transition: none; }
-  .bottom { max-height: 88dvh; border-top: 1px solid var(--tick); border-radius: var(--radius) var(--radius) 0 0; }
+  /* A bottom sheet is one surface step up from the ground, with a 28 pt top radius; its groups step up once more. */
+  .bottom { max-height: 88dvh; border-radius: 28px 28px 0 0; background: var(--surface); --group-bg: var(--surface-2); }
   .full { top: 0; padding-top: env(safe-area-inset-top); }
   header { flex: none; touch-action: none; user-select: none; }
-  .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--tick); margin: 6px auto 0; }
-  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: 0 8px; }
+  .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--tick); margin: var(--gap-2) auto 0; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: 0 var(--gap-2); }
   .side { display: flex; align-items: center; }
   .end { justify-content: flex-end; }
   h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
   .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space) var(--space); }
-  footer { flex: none; padding: 8px var(--space) calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--separator); background: var(--bg); }
+  footer { flex: none; padding: var(--gap-2) var(--space) calc(var(--gap-2) + env(safe-area-inset-bottom)); border-top: 0.5px solid var(--separator); background: inherit; }
   .bottom .body { padding-bottom: calc(var(--space) + env(safe-area-inset-bottom)); }
-  .text-btn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .text-btn { min-height: 44px; min-width: 44px; padding: 0 var(--gap-2); border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
 </style>

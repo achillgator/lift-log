@@ -15,15 +15,13 @@
     align-items: center;
     gap: var(--gap-1);
     padding: var(--gap-1) var(--gap-1) var(--gap-1) var(--space);
-    border: 1px solid var(--tick);
-    border-radius: var(--radius);
+    border-radius: var(--radius-card);
     background: var(--surface-2);
     color: var(--text);
     font-size: 0.9375rem;
   }
-  .error { border-color: var(--danger); }
   .error .msg { color: var(--danger); }
   .msg { flex: 1; padding: var(--gap-2) 0; }
-  .act { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .act { min-height: 44px; min-width: 44px; padding: 0 var(--gap-3); border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
   .close { font-weight: 400; color: var(--text-2); }
 </style>
