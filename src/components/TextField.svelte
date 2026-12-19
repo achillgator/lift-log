@@ -13,14 +13,15 @@
   .field { display: flex; flex-direction: column; gap: var(--gap-1); }
   input::placeholder { color: var(--text-3); opacity: 1; }
   span { font-size: 0.8125rem; color: var(--text-2); }
+  /* Filled one surface step up, like iOS, with no border. */
   input {
     min-height: 44px;
     box-sizing: border-box;
     width: 100%;
-    padding: 0 12px;
-    border: 1px solid var(--tick);
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: 0 var(--gap-3);
+    border: 0;
+    border-radius: var(--radius-tile);
+    background: var(--surface-2);
     color: var(--text);
     font: inherit;
     font-size: max(16px, 1rem);

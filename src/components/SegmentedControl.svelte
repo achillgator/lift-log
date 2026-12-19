@@ -43,12 +43,14 @@
 
 <style>
   .segmented {
+    /* One step above the raised track: grey on dark, white on light. */
+    --thumb: color-mix(in srgb, var(--text) 26%, var(--surface-2));
     position: relative;
     display: flex;
     background: var(--surface-2);
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
   }
-  /* The selected segment: one step of ground plus a 2 px underline, and it slides. */
+  /* The selected segment: a raised fill, and it slides. */
   .thumb {
     position: absolute;
     top: 2px;
@@ -62,9 +64,9 @@
     content: '';
     display: block;
     height: 100%;
-    background: var(--bg);
-    border-radius: max(0px, calc(var(--radius) - 2px));
-    box-shadow: inset 0 -2px 0 var(--text);
+    background: var(--thumb);
+    border-radius: max(0px, calc(var(--radius-tile) - 2px));
+    box-shadow: none;
   }
   button {
     position: relative;
@@ -73,7 +75,7 @@
     min-height: 44px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
     background: transparent;
     color: var(--text-2);
     font: inherit;
@@ -82,4 +84,5 @@
     cursor: pointer;
   }
   button[aria-checked='true'] { color: var(--text); font-weight: 600; }
+  @media (prefers-color-scheme: light) { .segmented { --thumb: var(--surface); } }
 </style>

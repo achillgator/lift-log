@@ -38,27 +38,29 @@
   .row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--gap-2);
     width: 100%;
     box-sizing: border-box;
     min-height: max(44px, var(--row-height));
-    padding: 6px var(--space);
+    position: relative;
+    padding: var(--gap-2) var(--space);
     border: 0;
-    border-top: 1px solid var(--separator);
     background: transparent;
     color: var(--text);
     font: inherit;
     text-align: left;
     text-decoration: none;
   }
+  /* The hairline between rows starts at the text, like iOS. */
+  .row::before { content: ''; position: absolute; top: 0; left: var(--space); right: 0; border-top: 0.5px solid var(--separator); }
   .interactive { cursor: pointer; }
   .interactive:active { background: var(--surface-2); }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .label { overflow: hidden; text-overflow: ellipsis; }
-  .detail { margin-top: 2px; font-size: 0.8125rem; color: var(--text-2); }
+  .detail { margin-top: var(--gap-1); font-size: 0.8125rem; color: var(--text-2); }
   .value { color: var(--text-2); }
   /* An action row: the weight marks it, since the accent color is only for Start and the main chart line. */
   .accent .label { font-weight: 600; }
   .danger .label { color: var(--danger); }
-  .row :global(.chev) { color: var(--text-3); flex: none; }
+  .row :global(.chev) { color: var(--tick); flex: none; }
 </style>

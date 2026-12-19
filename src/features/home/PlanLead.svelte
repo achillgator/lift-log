@@ -30,19 +30,21 @@
 
 <style>
   button {
-    display: flex; flex-direction: column; width: 100%; border: 0;
+    display: flex; flex-direction: column; width: 100%; border: 0; padding-bottom: var(--gap-4);
     color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    transition: transform calc(var(--motion) * 0.4) ease-out;
   }
-  button:active { opacity: 0.8; }
+  button:active { transform: scale(0.98); }
   button:focus-visible { outline-offset: -4px; }
-  .name { font-size: 1.0625rem; }
-  .reading { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gap-2) var(--gap-4); margin: var(--gap-4) 0 var(--gap-2); }
+  .name { font-size: 1.0625rem; font-weight: 600; }
+  .reading { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gap-2) var(--gap-4); margin: var(--gap-3) 0 var(--gap-2); }
   .value { flex: 1; white-space: nowrap; }
   .hero-number { margin-left: -0.04em; }
   .num-unit { color: var(--text); }
+  /* Secondary readings: a small muted label over a 17 px value, right-aligned. */
   .cols { display: flex; gap: var(--gap-4); }
-  .col { display: flex; flex-direction: column; gap: var(--gap-1); padding-bottom: 4px; white-space: nowrap; line-height: 1; }
-  .label { font-size: 0.75rem; font-weight: 300; color: var(--text-2); }
-  .detail { font-size: 0.9375rem; }
+  .col { display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-1); padding-bottom: var(--gap-1); white-space: nowrap; line-height: 1; }
+  .label { font-size: 0.8125rem; color: var(--text-2); }
+  .detail { font-size: 0.8125rem; color: var(--text-2); }
   .sets { display: block; margin-top: var(--gap-4); }
 </style>

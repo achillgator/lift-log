@@ -1,4 +1,4 @@
-<!-- The line above a chart: what it reads now, then what comes next ("Now: 216 lb", "Next: Gold at 238"). -->
+<!-- The line above a chart: what it reads now, then what comes next ("Now 216 lb", "Next Gold at 238"). -->
 <script lang="ts">
   interface Props {
     label?: string;
@@ -30,7 +30,7 @@
   .head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--gap-3); margin-bottom: var(--gap-2); }
   .value { margin: var(--gap-1) 0 0; white-space: nowrap; }
   .none { color: var(--text-3); }
-  .pr { margin-left: 8px; color: var(--pr); font-weight: 600; }
-  .next { padding-left: var(--gap-3); border-left: 1px dashed var(--separator); }
+  .pr { margin-left: var(--gap-2); color: var(--pr); font-weight: 600; }
+  .next { padding-left: var(--gap-3); border-left: 1px dashed var(--tick); text-align: right; }
   .second { margin: var(--gap-1) 0 0; font-size: 1.0625rem; }
 </style>

@@ -49,18 +49,23 @@
 {/if}
 
 <style>
-  .panel { display: flex; flex-direction: column; gap: 12px; width: 100%; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-  .panel:active { opacity: 0.8; }
+  .panel {
+    display: flex; flex-direction: column; gap: var(--gap-2); width: 100%; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    transition: transform calc(var(--motion) * 0.4) ease-out;
+  }
+  .panel:active { transform: scale(0.98); }
   .panel:focus-visible { outline-offset: -4px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .heading { display: inline-flex; align-items: center; gap: 4px; font-size: 1.0625rem; }
-  .readings { display: flex; align-items: flex-end; gap: var(--gap-4); margin-top: var(--gap-2); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-2); }
+  .heading { display: inline-flex; align-items: center; gap: var(--gap-1); font-size: 1.0625rem; font-weight: 600; }
+  .heading :global(svg) { color: var(--text-2); }
+  .readings { display: flex; align-items: flex-end; gap: var(--gap-4); margin: var(--gap-2) 0 var(--gap-1); }
   .value { flex: 1; white-space: nowrap; }
   .num-unit { color: var(--text); }
-  .col { display: flex; flex-direction: column; gap: var(--gap-1); padding-bottom: 2px; line-height: 1; }
-  .label { font-size: 0.75rem; font-weight: 300; color: var(--text-2); }
-  .prs { color: var(--pr); font-size: 0.9375rem; font-weight: 500; }
-  .tops { display: flex; flex-direction: column; gap: 6px; }
-  .top { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9375rem; }
-  .note { font-size: 0.9375rem; color: var(--text-2); }
+  .col { display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-1); padding-bottom: var(--gap-1); line-height: 1; }
+  .label { font-size: 0.8125rem; color: var(--text-2); }
+  .prs { color: var(--pr); font-size: 0.8125rem; font-weight: 600; }
+  .tops { display: flex; flex-direction: column; gap: var(--gap-1); font-size: 0.8125rem; }
+  .top { display: flex; justify-content: space-between; gap: var(--gap-3); }
+  .top > :first-child { color: var(--text-2); }
+  .note { font-size: 0.8125rem; color: var(--text-2); }
 </style>

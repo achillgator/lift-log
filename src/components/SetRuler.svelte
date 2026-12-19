@@ -28,16 +28,17 @@
 {/if}
 
 <style>
-  .ruler { position: relative; display: flex; height: 38px; margin-right: 12%; font-size: 0.8125rem; line-height: 1; color: var(--text); }
+  .ruler { position: relative; display: flex; height: 36px; margin-right: 12%; font-size: 0.8125rem; line-height: 1; color: var(--text-2); }
   .ruler::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: 12px; background: var(--text); }
   .start { position: absolute; top: 0; left: 0; }
-  .set { position: relative; flex: 1 1 0; border-bottom: 1px solid var(--tick); }
+  .set { position: relative; flex: 1 1 0; border-bottom: 1px solid var(--tick); transition: opacity calc(var(--motion) * 0.6); }
   .set::after { content: ''; position: absolute; right: 0; bottom: 0; width: 1px; height: 12px; background: var(--tick); }
   .no { position: absolute; top: 0; right: 0; transform: translateX(50%); color: var(--text-2); }
   .rep { position: absolute; bottom: 1px; width: 1px; height: 4px; background: var(--tick); }
-  /* Done sets: a heavier baseline, taller and brighter ticks. */
+  /* Logged sets: a heavier baseline, taller and brighter ticks. Once one is logged, the sets ahead fade back. */
   .done { border-bottom: 2px solid var(--text); }
-  .done::after { width: 2px; height: 14px; background: var(--text); }
+  .done::after { width: 2px; height: 16px; background: var(--text); }
   .done .no { color: var(--text); font-weight: 600; }
   .done .rep { bottom: 2px; height: 8px; background: var(--text); }
+  .started .set:not(.done) { opacity: 0.5; }
 </style>

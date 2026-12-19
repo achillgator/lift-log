@@ -82,7 +82,7 @@
 <style>
   .trophy { display: flex; flex-direction: column; }
   .head { display: flex; align-items: center; justify-content: space-between; min-height: 20px; margin-bottom: var(--gap-1); }
-  .tier { display: inline-flex; align-items: center; gap: var(--gap-2); font-size: 0.9375rem; font-weight: 600; }
+  .tier { display: inline-flex; align-items: center; gap: var(--gap-2); font-size: 0.8125rem; font-weight: 600; }
   .value { margin: 0 0 var(--gap-2); }
   .none { color: var(--text-3); }
   .scale { position: relative; height: 44px; margin-top: var(--gap-3); }
@@ -94,7 +94,7 @@
   .major { top: 10px; height: 14px; }
   .on { background: var(--tier); }
   .major.on { width: 2px; margin-left: -1px; }
-  .lb { top: 31px; transform: translateX(-50%); font-size: 0.75rem; line-height: 1; color: var(--text-3); }
+  .lb { top: 31px; transform: translateX(-50%); font-size: 0.8125rem; line-height: 1; color: var(--text-3); }
   .marker { top: 0; width: 3px; height: 26px; margin-left: -1.5px; background: var(--text); }
   .faded { animation: fade 400ms ease-out both; }
   @keyframes fade { from { opacity: 0; } }

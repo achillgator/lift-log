@@ -147,7 +147,7 @@
     display: inline-flex;
     align-items: center;
     background: var(--surface-2);
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
     min-height: 44px;
   }
   .step {
@@ -158,7 +158,7 @@
     border: 0;
     background: transparent;
     color: var(--text);
-    border-radius: var(--radius);
+    border-radius: var(--radius-tile);
     touch-action: manipulation;
     -webkit-touch-callout: none;
     user-select: none;
@@ -166,7 +166,7 @@
   }
   .step:active:not(:disabled) { transform: scale(0.92); }
   .step:disabled { color: var(--text-2); opacity: 0.5; }
-  .field { position: relative; display: inline-flex; align-items: baseline; gap: 2px; }
+  .field { position: relative; display: inline-flex; align-items: baseline; gap: var(--gap-1); padding-right: var(--gap-1); }
   .digits {
     position: absolute; left: 0; top: 0; width: max(4.5ch, 44px); height: 44px; display: flex; align-items: center; justify-content: center;
     overflow: hidden; pointer-events: none; font-size: 1.0625rem; font-weight: 600;

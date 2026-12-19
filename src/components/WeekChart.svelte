@@ -63,20 +63,21 @@
 </div>
 
 <style>
-  .week { position: relative; padding-top: 18px; }
-  .scale { position: absolute; top: 0; right: 0; margin: 0; font-size: 0.75rem; line-height: 1; color: var(--text-2); }
-  .week::before { content: ''; position: absolute; top: 22px; left: 0; right: 0; border-top: 1px dotted var(--tick); }
+  .week { position: relative; padding-top: var(--gap-4); }
+  .scale { position: absolute; top: 0; right: 0; margin: 0; font-size: 0.8125rem; line-height: 1; color: var(--text-2); }
+  /* The scale line: dotted, at the top of the plot. */
+  .week::before { content: ''; position: absolute; top: var(--gap-4); left: 0; right: 0; border-top: 1px dotted var(--tick); }
   ol { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0; list-style: none; }
   button, .cell { display: flex; flex-direction: column; gap: var(--gap-2); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
   button { cursor: pointer; }
   button:active { opacity: 0.6; }
-  .plot { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 64px; border-bottom: 1px solid var(--tick); }
+  .plot { display: flex; align-items: flex-end; justify-content: center; gap: var(--gap-1); height: 64px; border-bottom: 1px solid var(--tick); }
   .line {
     width: 2px; background: var(--text); transform-origin: bottom;
     transition: height calc(var(--motion) * 1.2) cubic-bezier(0.22, 1, 0.36, 1);
   }
   .planned-slot { width: 0; height: 100%; border-left: 1px dashed var(--tick); }
-  .missed { width: 7px; height: 7px; margin-bottom: 3px; border: 1px solid var(--tick); }
-  .letter { align-self: center; padding-bottom: 2px; font-size: 0.75rem; line-height: 1; color: var(--text-2); }
+  .missed { width: 8px; height: 8px; margin-bottom: var(--gap-1); border: 1px solid var(--tick); }
+  .letter { align-self: center; padding-bottom: 2px; font-size: 0.8125rem; line-height: 1; color: var(--text-2); }
   .now { color: var(--text); font-weight: 600; box-shadow: inset 0 -1px 0 var(--text); }
 </style>

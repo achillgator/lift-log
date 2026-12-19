@@ -38,14 +38,17 @@
 
 <style>
   .plan { list-style: none; margin: 0; padding: 0; }
-  .plan li + li { border-top: 1px solid var(--separator); }
+  .plan li + li { border-top: 0.5px solid var(--separator); }
   .line {
-    display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; align-content: center; width: 100%; min-height: 44px;
-    padding: 12px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    display: grid; grid-template-columns: 1fr auto; column-gap: var(--gap-3); align-items: baseline; align-content: center; width: 100%; min-height: 52px;
+    padding: var(--gap-2) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
   }
   div.line { cursor: default; }
-  button.line:active { opacity: 0.7; }
+  button.line:active { opacity: 0.6; }
   .sets { text-align: right; }
   .extras { grid-column: 1 / -1; }
-  .more { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 0.9375rem; cursor: pointer; }
+  .more {
+    min-height: 44px; width: 100%; padding: 0; border: 0; border-top: 0.5px solid var(--separator); background: none;
+    color: var(--text-2); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer;
+  }
 </style>
