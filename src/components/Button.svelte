@@ -32,6 +32,8 @@
   }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: default; }
+  /* Filled buttons go grey when disabled, so neither the accent nor white shows in a second shade. */
+  .start:disabled, .primary:disabled { opacity: 1; background: var(--surface-2); color: var(--text-2); }
   /* Start / Resume: 52 pt, filled with the accent, a black label. */
   .start { min-height: 52px; background: var(--accent); color: var(--on-accent); font-size: 1.0625rem; }
   .primary { background: var(--text); color: var(--bg); }

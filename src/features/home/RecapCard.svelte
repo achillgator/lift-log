@@ -28,7 +28,7 @@
   {@const s = recap.value.session}
   {@const detail = recapDetail(s)}
   <button type="button" class="panel" class:lit onclick={() => go(`log/${s.id}/history`)} aria-label="{heading}: {routineName}, {formatDate(s.date)}{detail ? `, ${detail}` : ''}. Open in History.">
-    <span class="head"><span class="heading">{heading}<ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" /></span><span class="footnote">{formatDate(s.date)}</span></span>
+    <span class="head"><span class="heading">{heading}</span><span class="footnote">{formatDate(s.date)}</span><ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" /></span>
     {#if s.durationMin || s.effort}
       <span class="readings">
         {#if s.durationMin}<span class="value"><span class={lit ? 'hero-number' : 'big-number'}>{s.durationMin}</span><span class="num-unit">min</span></span>{/if}
@@ -55,15 +55,16 @@
   }
   .panel:active { transform: scale(0.98); }
   .panel:focus-visible { outline-offset: -4px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-2); }
-  .heading { display: inline-flex; align-items: center; gap: var(--gap-1); font-size: 1.0625rem; font-weight: 600; }
-  .heading :global(svg) { color: var(--text-2); }
+  .head { display: flex; align-items: center; gap: var(--gap-2); }
+  .head .footnote { margin-left: auto; }
+  .head :global(svg) { flex: none; margin-right: calc(-1 * var(--gap-1)); color: var(--text-2); }
+  .heading { font-size: 1.0625rem; font-weight: 600; }
   .readings { display: flex; align-items: flex-end; gap: var(--gap-4); margin: var(--gap-2) 0 var(--gap-1); }
   .value { flex: 1; white-space: nowrap; }
   .num-unit { color: var(--text); }
   .col { display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-1); padding-bottom: var(--gap-1); line-height: 1; }
   .label { font-size: 0.8125rem; color: var(--text-2); }
-  .prs { color: var(--pr); font-size: 0.8125rem; font-weight: 600; }
+  .prs { margin-bottom: var(--gap-1); color: var(--pr); font-size: 0.8125rem; font-weight: 600; }
   .tops { display: flex; flex-direction: column; gap: var(--gap-1); font-size: 0.8125rem; }
   .top { display: flex; justify-content: space-between; gap: var(--gap-3); }
   .top > :first-child { color: var(--text-2); }

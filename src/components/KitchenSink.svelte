@@ -67,7 +67,7 @@
   let bottomOpen = $state(false);
   let fullOpen = $state(false);
   let tab = $state('home');
-  let filtering = $state(false);
+  let filtering = $state(true);
   let leadDone = $state(0);
   let tierUpRun = $state(0);
 
@@ -405,8 +405,8 @@
   .plan-rest { padding-block: var(--gap-1); }
   .columns { display: grid; grid-template-columns: 1fr 1fr; }
   .columns > :global(:last-child) { padding-left: var(--space); border-left: 1px dashed var(--tick); }
-  .week-card { display: flex; flex-direction: column; gap: var(--gap-3); }
-  .split { grid-template-columns: 2fr 3fr; padding-top: var(--gap-3); border-top: 0.5px solid var(--separator); }
+  .week-card { display: flex; flex-direction: column; gap: var(--gap-2); }
+  .split { grid-template-columns: 2fr 3fr; margin-top: var(--gap-2); padding-top: var(--gap-3); border-top: 0.5px solid var(--separator); }
   .replay { margin: var(--gap-2) 0 0; }
   .art { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-3); }
   .art > div { display: flex; flex-direction: column; align-items: center; gap: var(--gap-2); }
@@ -415,7 +415,8 @@
   .cards { margin-bottom: var(--gap-4); }
   .toasts { margin-bottom: var(--gap-4); }
   /* Show the tab bar in place instead of fixed to the screen bottom, over some rows, so the material shows. */
-  .tabbar-demo { position: relative; height: 112px; margin-bottom: var(--gap-4); transform: translateZ(0); overflow: hidden; border-radius: var(--radius-card); background: var(--bg); }
-  .behind { padding: var(--gap-2) var(--space); font-size: 1.375rem; font-weight: 600; }
+  .tabbar-demo { position: relative; height: 128px; margin-bottom: var(--gap-4); transform: translateZ(0); overflow: hidden; border-radius: var(--radius-card); background: var(--bg); }
+  /* The rows sit where the bar is, so the material has something to cover. */
+  .behind { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--space); font-size: 1.375rem; font-weight: 600; }
   .behind p { margin: 0 0 var(--gap-1); }
 </style>

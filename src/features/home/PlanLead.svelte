@@ -46,5 +46,5 @@
   .col { display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-1); padding-bottom: var(--gap-1); white-space: nowrap; line-height: 1; }
   .label { font-size: 0.8125rem; color: var(--text-2); }
   .detail { font-size: 0.8125rem; color: var(--text-2); }
-  .sets { display: block; margin-top: var(--gap-4); }
+  .sets { display: block; margin-top: var(--gap-3); }
 </style>

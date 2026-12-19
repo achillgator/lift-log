@@ -11,7 +11,8 @@
   import IconButton from '../../components/IconButton.svelte';
   import WeekChart from '../../components/WeekChart.svelte';
   import Plus from 'lucide-svelte/icons/plus';
-  import Check from 'lucide-svelte/icons/check';
+  import CircleCheck from 'lucide-svelte/icons/circle-check';
+  import Circle from 'lucide-svelte/icons/circle';
   import Banner from '../../components/Banner.svelte';
   import Button from '../../components/Button.svelte';
   import { formatDate, todayISO, weekdayName, parseDate } from '../../components/format';
@@ -234,7 +235,7 @@
     <!-- TODO (SPEC): the habits heatmap this row opens comes with v1.1's calendar heatmap. -->
     <section class="habits" aria-label="Today's habits">
       {#each habits.value as h (h.id)}
-        <button type="button" class="habit" aria-pressed={doneHabits.has(h.id)} onclick={() => toggleHabit(h.id)}>{#if doneHabits.has(h.id)}<Check size={16} strokeWidth={2} aria-hidden="true" />{/if}{h.name}</button>
+        <button type="button" class="habit" aria-pressed={doneHabits.has(h.id)} onclick={() => toggleHabit(h.id)}>{#if doneHabits.has(h.id)}<CircleCheck size={20} strokeWidth={1.5} aria-hidden="true" />{:else}<Circle size={20} strokeWidth={1.5} aria-hidden="true" />{/if}{h.name}</button>
       {/each}
     </section>
   {/if}
@@ -294,7 +295,7 @@
   /* Good news on Home (a weight going up, a PR) is green. */
   .home { --pr: var(--good); }
   /* Room for the pinned Start (its fade, 52 pt, the gap above the tab bar) so the last card clears it. */
-  .home.pinned-space { padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 108px); }
+  .home.pinned-space { padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 100px); }
   .head { margin-bottom: var(--gap-4); }
   .date { margin: 0 0 var(--gap-1); }
   .title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-3); }
@@ -315,15 +316,17 @@
   .next:active { background: var(--surface-2); }
   .next:focus-visible { outline-offset: -4px; }
   .muted { color: var(--text-2); }
-  .week { display: flex; flex-direction: column; gap: var(--gap-3); }
+  .week { display: flex; flex-direction: column; gap: var(--gap-2); }
   .heading { margin: 0; font-size: 1.0625rem; font-weight: 600; }
-  .split { display: grid; grid-template-columns: 2fr 3fr; padding-top: var(--gap-3); border-top: 0.5px solid var(--separator); }
+  .split { display: grid; grid-template-columns: 2fr 3fr; margin-top: var(--gap-2); padding-top: var(--gap-3); border-top: 0.5px solid var(--separator); }
   .split > :global(:last-child) { padding-left: var(--space); border-left: 1px dashed var(--tick); }
-  .habits { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin: var(--gap-card) 0 var(--gap-4); }
+  .habits { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin: var(--gap-card) 0 0; }
   .habit {
-    display: inline-flex; align-items: center; gap: var(--gap-1); min-height: 44px; padding: 0 var(--gap-3); border: 0;
-    border-radius: var(--radius-tile); background: var(--surface); color: var(--text-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: var(--gap-2); min-height: 44px; padding: 0 var(--gap-3) 0 var(--gap-2); border: 0;
+    border-radius: var(--radius-tile); background: var(--surface); color: var(--text); font: inherit; font-size: 0.9375rem; cursor: pointer;
   }
   .habit:active { transform: scale(0.97); }
-  .habit[aria-pressed='true'] { background: var(--surface-2); color: var(--text); }
+  .habit :global(svg) { flex: none; color: var(--tick); }
+  .habit[aria-pressed='true'] { background: var(--surface-2); }
+  .habit[aria-pressed='true'] :global(svg) { color: var(--text); }
 </style>

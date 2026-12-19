@@ -14,6 +14,9 @@
 
   let expanded = $state(false);
   const split = $derived(splitPlan(lines, expanded || limit === undefined, limit));
+  // The numbers lead: units and the @ are small and muted, like a set row.
+  const parts = (text: string) => text.split(/(@|\b(?:lb|mi|m|s|reps?)\b)/).filter(Boolean);
+  const isUnit = (part: string) => /^(@|lb|mi|m|s|reps?)$/.test(part);
 </script>
 
 <ul class="plan">
@@ -25,7 +28,7 @@
       {:else}
         <button type="button" class="line" onclick={() => go(openLine(line))} aria-label="{name(line.exerciseId)}{text ? `, ${text}` : ''}. Open chart.">
           <span class="name">{name(line.exerciseId)}</span>
-          {#if text}<span class="sets num">{text}</span>{/if}
+          {#if text}<span class="sets num">{#each parts(text) as part, p (p)}{#if isUnit(part)}<span class="u">{part}</span>{:else}{part}{/if}{/each}</span>{/if}
           <span class="extras"><PlanExtras {line} {extras} /></span>
         </button>
       {/if}
@@ -45,7 +48,8 @@
   }
   div.line { cursor: default; }
   button.line:active { opacity: 0.6; }
-  .sets { text-align: right; }
+  .sets { text-align: right; white-space: pre; }
+  .u { font-size: 0.8125rem; color: var(--text-2); }
   .extras { grid-column: 1 / -1; }
   .more {
     min-height: 44px; width: 100%; padding: 0; border: 0; border-top: 0.5px solid var(--separator); background: none;
